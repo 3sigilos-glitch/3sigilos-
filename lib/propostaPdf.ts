@@ -32,7 +32,7 @@ export async function gerarPdfProposta(
     y -= logo.height * escala + 14;
   } else {
     pagina.drawText("N'ASA", { x: margem, y: y - 24, size: 30, font: fonteBold, color: preto });
-    pagina.drawText('Tributo ao rock portugues', { x: margem, y: y - 40, size: 10, font: fonte, color: cinza });
+    pagina.drawText('Tributo ao rock português', { x: margem, y: y - 40, size: 10, font: fonte, color: cinza });
     y -= 60;
   }
 
@@ -83,16 +83,16 @@ export async function gerarPdfProposta(
     pagina.drawText(valor, { x: width - margem - 16 - f.widthOfTextAtSize(valor, size), y: yc - (destaque ? 2 : 0), size, font: f, color: destaque ? acento : preto });
     yc -= destaque ? 26 : 20;
   };
-  linhaValor('Valor do espetaculo', euros(evento.valor_base));
+  linhaValor('Valor do espetáculo', euros(evento.valor_base));
   if ((evento.deslocacao_valor ?? 0) > 0) {
     const desc = evento.deslocacao_descricao ? ` (${evento.deslocacao_descricao})` : '';
-    linhaValor('Deslocacao' + desc, euros(evento.deslocacao_valor));
+    linhaValor('Deslocação' + desc, euros(evento.deslocacao_valor));
   }
   linhaValor('Valor total', euros(evento.valor_total), true);
   y -= alturaCaixa + 24;
 
   if (evento.escalao?.condicoes) {
-    escrever('CONDICOES', { size: 9, bold: true, cor: cinza });
+    escrever('CONDIÇÕES', { size: 9, bold: true, cor: cinza });
     escrever(evento.escalao.condicoes, { size: 11, espaco: 14 });
   }
 

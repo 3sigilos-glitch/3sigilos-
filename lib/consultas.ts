@@ -220,8 +220,8 @@ export async function listarEventos(filtros: FiltrosEventos = {}): Promise<Event
   if (filtros.mes) {
     const [ano, mes] = filtros.mes.split('-').map(Number);
     if (ano && mes) {
-      const inicio = new Date(ano, mes - 1, 1).toISOString();
-      const fim = new Date(ano, mes, 1).toISOString();
+      const inicio = new Date(Date.UTC(ano, mes - 1, 1)).toISOString();
+      const fim = new Date(Date.UTC(ano, mes, 1)).toISOString();
       consulta = consulta.gte('data', inicio).lt('data', fim);
     }
   } else if (arquivo) {
@@ -234,20 +234,16 @@ export async function listarEventos(filtros: FiltrosEventos = {}): Promise<Event
   return (data as Evento[]) ?? [];
 }
 
-// Quantos eventos estao no arquivo (para o separador). 0 se falhar.
-export async function contarArquivo(estado?: string): Promise<number> {
-  try {
-    const supabase = await criarClienteServidor();
-    let consulta = supabase
-      .from('eventos')
-      .select('id', { count: 'exact', head: true })
-      .lt('data', inicioDeHoje());
-    if (estado && estado !== 'todos') consulta = consulta.eq('estado', estado);
-    const { count } = await consulta;
-    return count ?? 0;
-  } catch {
-    return 0;
-  }
+// Todos os eventos com data que ocupam um dia, para a vista de mes.
+export async function listarParaMes(): Promise<Pick<Evento, 'id' | 'evento' | 'estado' | 'data' | 'local'>[]> {
+  const supabase = await criarClienteServidor();
+  await promoverConcertosRealizados();
+  const { data } = await supabase
+    .from('eventos')
+    .select('id, evento, estado, data, local')
+    .in('estado', ['orcamentado', 'pre_reserva', 'confirmado', 'realizado'])
+    .order('data', { ascending: true });
+  return ((data as Pick<Evento, 'id' | 'evento' | 'estado' | 'data' | 'local'>[]) ?? []).filter((e) => e.data);
 }
 
 // -----------------------------------------------------------------------------
@@ -585,24 +581,28 @@ export interface DadosPainel {
     faturacaoPrevista: number;
     propostasEmAberto: number;
   };
+  // O ano em palco: concertos realizados ou confirmados, por mes.
+  ano: { ano: number; porMes: number[]; concertos: number; valor: number };
 }
 
 export async function carregarPainel(): Promise<DadosPainel> {
   const supabase = await criarClienteServidor();
   await promoverConcertosRealizados();
   const agora = new Date();
-  const inicioMes = new Date(agora.getFullYear(), agora.getMonth(), 1).toISOString();
-  const inicioMesSeguinte = new Date(agora.getFullYear(), agora.getMonth() + 1, 1).toISOString();
+  const inicioMes = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth(), 1)).toISOString();
+  const inicioMesSeguinte = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() + 1, 1)).toISOString();
 
-  const [todos, proximos, realizados, passados, doMes] = await Promise.all([
+  const ano = agora.getUTCFullYear();
+  const [todos, proximos, realizados, passados, doMes, doAno] = await Promise.all([
     // Todos os eventos, so o estado, para contar o pipeline.
     supabase.from('eventos').select('estado'),
-    // Proximos concertos a partir de hoje (exclui recusados), os mais proximos primeiro.
+    // Proximos concertos, de hoje (inclusive, mesmo ja comecado) em diante. So os
+    // que ainda contam: um recusado ou cancelado nunca e o proximo concerto.
     supabase
       .from('eventos')
       .select('*')
-      .gte('data', agora.toISOString())
-      .neq('estado', 'recusado')
+      .gte('data', inicioDeHoje())
+      .in('estado', ['orcamentado', 'pre_reserva', 'confirmado'])
       .order('data', { ascending: true })
       .limit(6),
     // Concertos realizados (para cruzar com os recibos passados).
@@ -616,10 +616,23 @@ export async function carregarPainel(): Promise<DadosPainel> {
       .gte('data', inicioMes)
       .lt('data', inicioMesSeguinte)
       .in('estado', ['confirmado', 'realizado']),
+    supabase
+      .from('eventos')
+      .select('data, valor_total')
+      .in('estado', ['confirmado', 'realizado'])
+      .gte('data', `${ano}-01-01`)
+      .lt('data', `${ano + 1}-01-01`),
   ]);
 
+  const porMes = Array<number>(12).fill(0);
+  let valorAno = 0;
+  for (const e of (doAno.data ?? []) as { data: string; valor_total: number | null }[]) {
+    porMes[new Date(e.data).getUTCMonth()] += 1;
+    valorAno += Number(e.valor_total ?? 0);
+  }
+
   const pipeline: Record<string, number> = {
-    orcamentado: 0, pre_reserva: 0, confirmado: 0, realizado: 0, recusado: 0,
+    orcamentado: 0, pre_reserva: 0, confirmado: 0, realizado: 0, recusado: 0, cancelado: 0,
   };
   for (const e of todos.data ?? []) {
     if (e.estado in pipeline) pipeline[e.estado] += 1;
@@ -641,5 +654,6 @@ export async function carregarPainel(): Promise<DadosPainel> {
       faturacaoPrevista,
       propostasEmAberto: pipeline.orcamentado,
     },
+    ano: { ano, porMes, concertos: porMes.reduce((a, b) => a + b, 0), valor: valorAno },
   };
 }

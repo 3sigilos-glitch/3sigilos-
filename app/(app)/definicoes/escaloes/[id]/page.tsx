@@ -19,9 +19,9 @@ export default async function PaginaEditarEscalao({ params }: { params: Promise<
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <BotaoVoltar href="/definicoes" />
-      <h1 style={{ fontSize: 30 }}>Editar escalao</h1>
+      <h1 style={{ fontSize: 30 }}>Editar escalão</h1>
       <FormularioEscalao acao={guardar} escalao={escalao} />
-      <BotaoApagar acao={apagar} confirmacao={`Apagar o escalao "${escalao.nome}"?`} etiqueta="Apagar escalao" />
+      <BotaoApagar acao={apagar} confirmacao={`Apagar o escalão "${escalao.nome}"?`} etiqueta="Apagar escalão" />
     </section>
   );
 }

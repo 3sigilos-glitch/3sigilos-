@@ -16,10 +16,10 @@ export default async function PaginaEditarMusica({ params }: { params: Promise<{
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <BotaoVoltar href="/repertorio" />
-      <h1 style={{ fontSize: 30 }}>Editar musica</h1>
+      <h1 style={{ fontSize: 30 }}>Editar música</h1>
       <FormularioMusica acao={guardar} musica={musica} />
       {sessao.ehAdmin && (
-        <BotaoApagar acao={apagar} confirmacao={`Apagar "${musica.musica}" do repertorio?`} etiqueta="Apagar musica" />
+        <BotaoApagar acao={apagar} confirmacao={`Apagar "${musica.musica}" do repertório?`} etiqueta="Apagar música" />
       )}
     </section>
   );

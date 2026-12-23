@@ -11,7 +11,7 @@ function lerFormulario(formData: FormData) {
     return s === '' ? null : s;
   };
   return {
-    nome_versao: texto('nome_versao') ?? 'Versao',
+    nome_versao: texto('nome_versao') ?? 'Versão',
     conteudo: (formData.get('conteudo') as string) ?? '', // preserva o texto tal e qual
     tom: texto('tom'),
     numero_som: texto('numero_som'),
@@ -28,9 +28,9 @@ export type EstadoCifra = { erro?: string } | null;
 function mensagemErro(error: { message: string; code?: string }): string {
   const m = error.message ?? '';
   if (error.code === '42P01' || /does not exist/i.test(m)) {
-    return 'A tabela de cifras ainda nao existe. Corre a migracao 0005 no SQL Editor do Supabase (ver README).';
+    return 'A tabela de cifras ainda não existe. Corre a migração 0005 no SQL Editor do Supabase (ver README).';
   }
-  return m || 'Nao foi possivel guardar.';
+  return m || 'Não foi possível guardar.';
 }
 
 export async function criarCifra(musicaId: string, _prev: EstadoCifra, formData: FormData): Promise<EstadoCifra> {
@@ -57,7 +57,7 @@ export async function atualizarCifra(
 export async function apagarCifra(musicaId: string, cifraId: string) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('cifras').delete().eq('id', cifraId);
-  if (error) throw new Error(`Nao foi possivel apagar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível apagar: ${error.message}`);
   revalidatePath(`/repertorio/${musicaId}`);
   redirect(`/repertorio/${musicaId}`);
 }
@@ -69,16 +69,16 @@ export async function escolherVersaoCifra(musicaId: string, cifraId: string) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error('A sessao expirou. Entra de novo.');
+  if (!user) throw new Error('A sessão expirou. Entra de novo.');
 
   const { error } = await supabase
     .from('cifras_escolhidas')
     .upsert({ user_id: user.id, musica_id: musicaId, cifra_id: cifraId, atualizado_em: new Date().toISOString() });
   if (error) {
     if (error.code === '42P01' || /does not exist/i.test(error.message ?? '')) {
-      throw new Error('Corre a migracao 0007 no SQL Editor do Supabase (ver README).');
+      throw new Error('Corre a migração 0007 no SQL Editor do Supabase (ver README).');
     }
-    throw new Error(`Nao foi possivel escolher: ${error.message}`);
+    throw new Error(`Não foi possível escolher: ${error.message}`);
   }
   revalidatePath(`/repertorio/${musicaId}`);
 }
@@ -89,14 +89,14 @@ export async function limparEscolhaVersao(musicaId: string) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error('A sessao expirou. Entra de novo.');
+  if (!user) throw new Error('A sessão expirou. Entra de novo.');
 
   const { error } = await supabase
     .from('cifras_escolhidas')
     .delete()
     .eq('user_id', user.id)
     .eq('musica_id', musicaId);
-  if (error) throw new Error(`Nao foi possivel limpar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível limpar: ${error.message}`);
   revalidatePath(`/repertorio/${musicaId}`);
 }
 
@@ -104,7 +104,7 @@ export async function limparEscolhaVersao(musicaId: string) {
 export async function definirCifraPorDefeito(musicaId: string, cifraId: string) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('cifras').update({ por_defeito: true }).eq('id', cifraId);
-  if (error) throw new Error(`Nao foi possivel definir por defeito: ${error.message}`);
+  if (error) throw new Error(`Não foi possível definir por defeito: ${error.message}`);
   revalidatePath(`/repertorio/${musicaId}`);
 }
 
@@ -120,7 +120,7 @@ export async function importarDoDrive(url: string): Promise<string> {
     limpa.match(/\/document\/d\/([a-zA-Z0-9_-]+)/)?.[1] ||
     limpa.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1] ||
     limpa.match(/[?&]id=([a-zA-Z0-9_-]+)/)?.[1];
-  if (!id) throw new Error('Nao reconheci o link. Usa o link de partilha de um Google Docs ou ficheiro do Drive.');
+  if (!id) throw new Error('Não reconheci o link. Usa o link de partilha de um Google Docs ou ficheiro do Drive.');
 
   // Google Docs exporta como texto; ficheiros do Drive descarregam diretamente.
   const enderecos = limpa.includes('/document/')
@@ -138,5 +138,5 @@ export async function importarDoDrive(url: string): Promise<string> {
       // tenta o proximo
     }
   }
-  throw new Error('Nao consegui ler o ficheiro. Confirma que esta partilhado com quem tem o link.');
+  throw new Error('Não consegui ler o ficheiro. Confirma que está partilhado com quem tem o link.');
 }

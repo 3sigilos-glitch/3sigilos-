@@ -14,30 +14,29 @@ export default async function PaginaSetlists() {
       </div>
 
       <Dica id="setlists">
-        Cria a setlist e arrasta as musicas para as ordenares. No concerto, abre o <strong>Modo palco</strong>: texto
-        grande, dois dedos para dar zoom, e podes mudar o tom na hora. Podes ligar uma setlist a um evento na ficha
+        Cria a setlist e arrasta as músicas para as ordenares. No concerto, abre o <strong>Modo palco</strong>: texto
+        grande, tom à medida e scroll automático. Cada setlist que abres fica guardada para tocares sem rede. Podes ligar uma setlist a um evento na ficha
         do evento.
       </Dica>
 
       {setlists.length === 0 ? (
         <EstadoVazio
           titulo="Sem setlists"
-          texto="Uma setlist e o alinhamento de musicas de um concerto. Cria uma, ordena as musicas, e abre o modo palco para tocar."
+          texto="Uma setlist é o alinhamento de músicas de um concerto. Cria uma, ordena as músicas, e abre o modo palco para tocar."
           accaoHref="/setlists/nova"
           accaoEtiqueta="Nova setlist"
         />
       ) : (
-        <div className="lista-escalonada" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--e2)' }}>
+        <div className="linhas">
         {setlists.map((s) => (
-          <Link key={s.id} href={`/setlists/${s.id}`} className="cartao" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+          <Link key={s.id} href={`/setlists/${s.id}`} className="linha">
             <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <strong style={{ fontSize: 16 }}>
                 {s.nome}
-                {s.por_defeito && <span style={{ color: 'var(--acento)', fontSize: 12, fontWeight: 400 }}>  por defeito</span>}
               </strong>
-              {s.descricao && <span style={{ fontSize: 13, color: 'var(--texto-suave)' }}>{s.descricao}</span>}
+              <span style={{ fontSize: 14, color: 'var(--texto-suave)' }}>{[s.descricao, s.por_defeito && 'usada por defeito'].filter(Boolean).join(', ')}</span>
             </span>
-            <span className="carimbo">{s.total} musicas</span>
+            <span style={{ fontSize: 14, color: 'var(--texto-suave)', whiteSpace: 'nowrap' }}>{s.total === 1 ? '1 música' : `${s.total} músicas`}</span>
           </Link>
         ))}
         </div>

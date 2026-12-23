@@ -11,7 +11,7 @@ export default async function PaginaNovoEscalao() {
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <BotaoVoltar href="/definicoes" />
-      <h1 style={{ fontSize: 30 }}>Novo escalao</h1>
+      <h1 style={{ fontSize: 30 }}>Novo escalão</h1>
       <FormularioEscalao acao={criarEscalao} />
     </section>
   );

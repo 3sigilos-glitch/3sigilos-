@@ -5,6 +5,7 @@
  */
 
 :root {
+  color-scheme: dark;
   /* Superficies, do mais escuro ao menos escuro */
   --fundo: #0a0a0b;          /* fundo quase preto */
   --superficie: #141416;     /* cartoes e barras */
@@ -19,6 +20,7 @@
   /* Acento de palco (laranja) */
   --acento: #f5811e;
   --acento-forte: #ff9a3d;
+  --sobre-acento: #160b02;   /* texto sobre o laranja: o branco nao se lia bem */
   --acento-suave: rgba(245, 129, 30, 0.14);
   --acento-rgb: 245, 129, 30; /* para brilhos: rgba(var(--acento-rgb), alfa) */
   /* Superficies com o calor do acento, para os destaques */
@@ -101,7 +103,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(ellipse 560px 360px at 50% -40px,
-    rgba(var(--acento-rgb), 0.16), transparent 70%);
+    rgba(var(--acento-rgb), 0.09), transparent 70%);
 }
 
 body::after {
@@ -153,12 +155,14 @@ textarea {
   min-height: var(--toque);
   padding: 0 20px;
   border: none;
-  border-radius: var(--raio);
+  border-radius: var(--raio-pequeno);
   background: var(--acento);
-  color: #fff;
+  color: var(--sobre-acento);
   font-weight: 700;
   font-size: 15px;
-  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
   width: 100%;
   transition: background 0.15s ease, transform 0.05s ease;
 }
@@ -259,40 +263,14 @@ textarea {
   padding: 3px 7px;
 }
 
-/* Cartao-heroi: o proximo concerto em destaque, com aresta e brilho de palco. */
-.cartao-heroi {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px 16px 16px 20px;
-  border: 1px solid var(--linha-quente);
-  border-radius: 14px;
-  overflow: hidden;
-  background: linear-gradient(135deg, var(--superficie-quente), var(--superficie) 60%);
-}
-.cartao-heroi::before {
-  content: '';
+/* So para leitores de ecra. */
+.so-leitor {
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--acento);
-  box-shadow: 0 0 18px rgba(var(--acento-rgb), 0.6);
-}
-
-/* Barra de pipeline empilhada, uma fatia por estado. */
-.barra-pipeline {
-  display: flex;
-  gap: 2px;
-  height: 10px;
-  border-radius: 999px;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  background: var(--fundo);
-}
-.barra-pipeline > span {
-  min-width: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Numeros (valores, indicadores): alinhados em coluna. */
@@ -305,13 +283,9 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  border: 1px solid currentColor;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------------
@@ -374,10 +348,18 @@ textarea {
 }
 /* Rotulo de seccao: pequeno, apagado e espacado, para agrupar sem molduras. */
 .rotulo-seccao {
-  font-size: var(--t-meta);
-  color: var(--texto-fraco);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--fonte-titulo), system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--texto);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Dentro de um cartao, o rotulo e so uma legenda. */
+.cartao > .rotulo-seccao,
+.cartao .rotulo-seccao {
+  font-size: 16px;
 }
 
 /* Cartao ganha elevacao subtil e coerente em toda a app. */
@@ -448,31 +430,6 @@ textarea {
       transform: translateX(100%);
     }
   }
-}
-
-/* Botao flutuante de criar (FAB), sempre ao alcance do polegar. */
-.fab {
-  position: fixed;
-  right: var(--e4);
-  bottom: calc(var(--barra-inferior) + env(safe-area-inset-bottom) + var(--e3));
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
-  background: var(--acento);
-  color: #fff;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--sombra-2), 0 0 20px rgba(var(--acento-rgb), 0.4);
-  z-index: 60;
-  transition: transform 0.08s var(--curva), background var(--dur) var(--curva);
-}
-.fab:hover {
-  background: var(--acento-forte);
-}
-.fab:active {
-  transform: scale(0.92);
 }
 
 /* Toasts: confirmacoes curtas que aparecem e saem sozinhas. */
@@ -701,3 +658,227 @@ textarea {
     animation: guia-pulso 1.6s var(--curva) infinite;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Datas de digressao: a agenda le-se como as costas de uma t-shirt de tour.
+ * O numero do dia diz logo o estado: cheio = confirmado; so contorno = ainda
+ * por confirmar; riscado = cancelado ou recusado; apagado = ja passou.
+ * ------------------------------------------------------------------------- */
+.datas { display: flex; flex-direction: column; }
+.data-linha {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 0;
+  border-top: 1px solid var(--linha);
+}
+.data-linha:last-child { border-bottom: 1px solid var(--linha); }
+a.data-linha:hover .data-nome { color: var(--acento-forte); }
+.data-bloco { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.data-dia {
+  font-family: var(--fonte-titulo), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+.data-dia--contorno { color: transparent; -webkit-text-stroke: 1.4px var(--texto-suave); }
+.data-dia--riscado { color: var(--texto-fraco); text-decoration: line-through; text-decoration-thickness: 3px; }
+.data-dia--passado { color: var(--texto-fraco); }
+.data-legenda { font-size: 12px; color: var(--texto-suave); }
+.data-nome {
+  font-family: var(--fonte-titulo), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.15;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.mes-titulo { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; }
+
+/* ---------------------------------------------------------------------------
+ * Bilhete: o proximo concerto. O unico sitio da app onde o laranja enche.
+ * ------------------------------------------------------------------------- */
+.bilhete { position: relative; }
+.bilhete-corpo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 16px 18px 22px;
+  border-radius: 14px 14px 0 0;
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+.bilhete-emblema {
+  position: absolute;
+  right: -46px;
+  top: -30px;
+  width: 230px;
+  height: 230px;
+  mix-blend-mode: screen;
+  opacity: 0.2;
+  pointer-events: none;
+}
+.bilhete-dia {
+  font-family: var(--fonte-titulo), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 84px;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+.bilhete-talao {
+  position: relative;
+  padding: 16px 18px;
+  border-radius: 0 0 14px 14px;
+  background: var(--superficie-2);
+  border-top: 2px dashed var(--fundo);
+}
+/* Os dois furos do picotado. */
+.bilhete-talao::before,
+.bilhete-talao::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fundo);
+}
+/* No bilhete, os botoes ficam sempre numa linha. */
+.bilhete-talao .botao { white-space: nowrap; }
+.bilhete-talao::before { left: -10px; }
+.bilhete-talao::after { right: -10px; }
+
+/* Verificacoes de um concerto (tecnico, setlist, hora, local, contacto). */
+.verificacoes { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; font-size: 14px; }
+.verificacoes li { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Acoes rapidas: ligar, WhatsApp, mapa, partilhar. */
+.acoes-rapidas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.acao-rapida {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 64px;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--linha);
+  background: var(--superficie);
+  color: var(--texto);
+  font-size: 13px;
+}
+.acao-rapida:hover { border-color: var(--acento); }
+.acao-rapida svg { color: var(--acento-forte); }
+
+/* Linhas simples de uma lista (setlists, contactos, recibos...). */
+.linhas { display: flex; flex-direction: column; border-top: 1px solid var(--linha); }
+.linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--linha);
+}
+a.linha:hover strong:first-child { color: var(--acento-forte); }
+
+/* Etiquetas de filtro. */
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--linha);
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 14px;
+  font-weight: 500;
+}
+.chip[aria-pressed='true'] { background: var(--texto); border-color: var(--texto); color: var(--fundo); font-weight: 600; }
+
+/* Separadores (Proximos, Mes, Arquivo). */
+.separadores { display: flex; gap: 22px; border-bottom: 1px solid var(--linha); }
+.separador {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  color: var(--texto-suave);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.separador[aria-current='page'] { color: var(--texto); font-weight: 700; border-color: var(--acento); }
+
+/* Vista de mes. */
+.mes-grelha { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mes-semana { text-align: center; font-size: 12px; color: var(--texto-fraco); padding-bottom: 4px; }
+.mes-dia {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 42px;
+  width: 100%;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--texto);
+  font-family: var(--fonte-titulo), system-ui, sans-serif;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.mes-dia--fds { background: var(--superficie); }
+.mes-dia--passado { color: var(--texto-fraco); opacity: 0.65; }
+.mes-dia--hoje { text-decoration: underline; text-decoration-color: var(--acento); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.mes-dia--pendente { border: 1.5px dashed var(--acento); }
+.mes-dia--concerto { background: var(--acento); color: var(--sobre-acento); font-weight: 700; opacity: 1; }
+.mes-dia[aria-pressed='true'] { outline: 2px solid var(--texto); outline-offset: 1px; }
+.mes-falta { position: absolute; left: 50%; bottom: 4px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--estado-recusado); box-shadow: 0 0 0 1.5px var(--fundo); }
+
+/* O ano em palco: uma barra por mes. */
+.ano-barras { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; align-items: end; height: 92px; }
+.ano-mes { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; height: 100%; font-size: 12px; color: var(--texto-fraco); }
+.ano-barra { width: 100%; border-radius: 3px 3px 0 0; background: var(--linha); min-height: 2px; }
+.ano-mes--com .ano-barra { background: var(--texto-suave); }
+.ano-mes--agora { color: var(--texto); font-weight: 700; }
+.ano-mes--agora.ano-mes--com .ano-barra { background: var(--acento); }
+
+/* Botao de criar no centro da barra de baixo: nunca tapa o conteudo. */
+.nav-criar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-criar > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+.nav-criar--fora { opacity: 0.3; }
+
+/* Modo palco. */
+.palco-tecla {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--linha);
+  background: var(--superficie-2);
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.palco-tecla[aria-pressed='true'] { background: var(--texto); color: var(--fundo); border-color: var(--texto); }

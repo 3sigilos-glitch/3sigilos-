@@ -5,7 +5,7 @@ import { ESTADO_EVENTO } from '@/lib/tipos';
 
 // Filtros rapidos da lista de eventos: por estado (chips) e por mes.
 // Mantem o resto do filtro ao mudar um deles.
-export default function FiltrosEventos() {
+export default function FiltrosEventos({ comMes = false }: { comMes?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const estadoAtual = params.get('estado') ?? 'todos';
@@ -27,47 +27,36 @@ export default function FiltrosEventos() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, margin: '0 -16px', padding: '0 16px 4px' }}>
-        {chips.map(({ valor, rotulo }) => {
-          const ativo = estadoAtual === valor;
-          return (
-            <button
-              key={valor}
-              onClick={() => navegar({ estado: valor === 'todos' ? '' : valor })}
-              style={{
-                whiteSpace: 'nowrap',
-                padding: '8px 14px',
-                borderRadius: 999,
-                border: '1px solid',
-                borderColor: ativo ? 'var(--acento)' : 'var(--linha)',
-                background: ativo ? 'var(--acento-suave)' : 'transparent',
-                color: ativo ? 'var(--texto)' : 'var(--texto-suave)',
-                fontSize: 13,
-                fontWeight: ativo ? 700 : 500,
-                minHeight: 38,
-              }}
-            >
-              {rotulo}
-            </button>
-          );
-        })}
+      <div className="chips">
+        {chips.map(({ valor, rotulo }) => (
+          <button
+            key={valor}
+            type="button"
+            className="chip"
+            aria-pressed={estadoAtual === valor}
+            onClick={() => navegar({ estado: valor === 'todos' ? '' : valor })}
+          >
+            {rotulo}
+          </button>
+        ))}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+      {comMes && <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14, color: 'var(--texto-suave)' }}>
+        Mês
         <input
           type="month"
           className="campo"
           value={mesAtual}
           onChange={(e) => navegar({ mes: e.target.value })}
           style={{ flex: 1 }}
-          aria-label="Filtrar por mes"
+          aria-label="Filtrar por mês"
         />
         {mesAtual && (
           <button className="botao botao-secundario" style={{ width: 'auto' }} onClick={() => navegar({ mes: '' })}>
-            Limpar mes
+            Limpar mês
           </button>
         )}
-      </div>
+      </label>}
     </div>
   );
 }

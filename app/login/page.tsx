@@ -31,11 +31,11 @@ export default function PaginaLogin() {
     if (error) {
       const m = error.message ?? '';
       if (/signups? not allowed|not allowed for otp|user not found/i.test(m)) {
-        setMensagemErro('Esse email nao esta registado. A app e so para os elementos da banda; pede ao admin para te acrescentar.');
+        setMensagemErro('Esse email não está registado. A app é só para os elementos da banda; pede ao admin para te acrescentar.');
       } else if (/rate limit|too many/i.test(m)) {
-        setMensagemErro('Ja foram pedidos links a mais nos ultimos minutos. Espera um pouco e tenta de novo.');
+        setMensagemErro('Já foram pedidos links a mais nos últimos minutos. Espera um pouco e tenta de novo.');
       } else {
-        setMensagemErro('Nao foi possivel enviar o link. Confirma o email e tenta de novo.');
+        setMensagemErro('Não foi possível enviar o link. Confirma o email e tenta de novo.');
       }
       setEstado('erro');
     } else {
@@ -56,11 +56,11 @@ export default function PaginaLogin() {
       }}
     >
       <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-        <div style={{ filter: 'drop-shadow(0 0 24px rgba(var(--acento-rgb), 0.25))' }}>
-          <Brasao largura={230} />
+        <div style={{ mixBlendMode: 'screen', filter: 'contrast(1.7)' }}>
+          <Brasao largura={250} />
         </div>
-        <p style={{ color: 'var(--texto-suave)', letterSpacing: '0.1em', fontSize: 13, textTransform: 'uppercase' }}>
-          Gestao da banda
+        <p style={{ color: 'var(--texto-suave)', fontSize: 16 }}>
+          Gestão da banda
         </p>
       </div>
 
@@ -94,7 +94,7 @@ export default function PaginaLogin() {
           )}
 
           <button type="submit" className="botao" disabled={estado === 'a_enviar' || !email}>
-            {estado === 'a_enviar' ? 'A enviar...' : 'Entrar com link magico'}
+            {estado === 'a_enviar' ? 'A enviar...' : 'Entrar com link mágico'}
           </button>
 
           <p style={{ color: 'var(--texto-fraco)', fontSize: 12, textAlign: 'center', lineHeight: 1.5 }}>

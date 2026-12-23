@@ -21,7 +21,7 @@ export async function guardarPreferenciasCifra(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { erro: 'A sessao expirou. Entra de novo.' };
+  if (!user) return { erro: 'A sessão expirou. Entra de novo.' };
 
   const tag = String(formData.get('cifra_tag') ?? '').trim() || null;
 
@@ -37,7 +37,7 @@ export async function guardarPreferenciasCifra(
 
   if (error) {
     return {
-      erro: 'Nao foi possivel guardar. Confirma que a migracao 0006 foi corrida no Supabase.',
+      erro: 'Não foi possível guardar. Confirma que a migração 0006 foi corrida no Supabase.',
     };
   }
 

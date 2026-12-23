@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { verificarConflitoData } from '@/app/(app)/eventos/acoes';
-import { deIsoParaLocal, euros } from '@/lib/formatar';
+import { deIsoParaLocal, deLocalParaIso, euros } from '@/lib/formatar';
 import {
   ESTADO_EVENTO,
   DISPONIBILIDADE_TECNICO,
@@ -25,9 +25,10 @@ interface Props {
   escaloes: Pick<Escalao, 'id' | 'nome' | 'valor_base'>[];
   setlists: Pick<Setlist, 'id' | 'nome' | 'por_defeito'>[];
   setlistPorDefeitoId: string | null;
+  dataInicial?: string; // AAAA-MM-DDTHH:MM, num evento novo
 }
 
-export default function FormularioEvento({ acao, evento, contactos, membros, tecnicos, escaloes, setlists, setlistPorDefeitoId }: Props) {
+export default function FormularioEvento({ acao, evento, contactos, membros, tecnicos, escaloes, setlists, setlistPorDefeitoId, dataInicial }: Props) {
   // Num evento novo, pre-seleciona a setlist por defeito, deixando trocar.
   const setlistInicial = evento ? evento.setlist_id ?? '' : setlistPorDefeitoId ?? '';
   // Estado controlado apenas para o que precisa de reagir ao vivo.
@@ -50,7 +51,8 @@ export default function FormularioEvento({ acao, evento, contactos, membros, tec
       setConflito(null);
       return;
     }
-    const iso = new Date(valor).toISOString();
+    const iso = deLocalParaIso(valor);
+    if (!iso) return;
     iniciarTransicao(async () => {
       const resultado = await verificarConflitoData(iso, evento?.id);
       const ha =
@@ -60,6 +62,12 @@ export default function FormularioEvento({ acao, evento, contactos, membros, tec
       setConflito(ha ? resultado : null);
     });
   }
+
+  // Com o dia ja escolhido, avisa logo se ha conflitos.
+  useEffect(() => {
+    if (dataInicial) aoMudarData(dataInicial);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <form action={acao} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -80,7 +88,7 @@ export default function FormularioEvento({ acao, evento, contactos, membros, tec
           type="datetime-local"
           name="data"
           className="campo"
-          defaultValue={deIsoParaLocal(evento?.data)}
+          defaultValue={deIsoParaLocal(evento?.data) || dataInicial || ''}
           onChange={(e) => aoMudarData(e.target.value)}
         />
         {aGuardar && <PistaSubtil>a verificar a agenda...</PistaSubtil>}
@@ -107,32 +115,32 @@ export default function FormularioEvento({ acao, evento, contactos, membros, tec
 
       <Campo etiqueta="Quem tratou">
         <select name="quem_tratou_id" className="campo" defaultValue={evento?.quem_tratou_id ?? ''}>
-          <option value="">Ninguem ainda</option>
+          <option value="">Ninguém ainda</option>
           {membros.map((m) => (
             <option key={m.id} value={m.id}>{m.nome}</option>
           ))}
         </select>
       </Campo>
 
-      <Campo etiqueta="Escalao">
+      <Campo etiqueta="Escalão">
         <select
           name="escalao_id"
           className="campo"
           defaultValue={evento?.escalao_id ?? ''}
           onChange={(e) => aoEscolherEscalao(e.target.value)}
         >
-          <option value="">Sem escalao</option>
+          <option value="">Sem escalão</option>
           {escaloes.map((esc) => (
             <option key={esc.id} value={esc.id}>{esc.nome} ({euros(esc.valor_base)})</option>
           ))}
         </select>
         <span style={{ fontSize: 12, color: 'var(--texto-fraco)', lineHeight: 1.5 }}>
-          O escalao e o teu preco-tipo (por exemplo Festa de vila ou Bar). Escolher um sugere logo o valor base, que
-          podes ajustar. Geres os escaloes em Definicoes.
+          O escalão é o teu preço-tipo (por exemplo Festa de vila ou Bar). Escolher um sugere logo o valor base, que
+          podes ajustar. Geres os escalões em Definições.
         </span>
       </Campo>
 
-      <Campo etiqueta="Valor base (EUR)">
+      <Campo etiqueta="Valor base (€)">
         <input
           type="number"
           inputMode="decimal"
@@ -146,9 +154,9 @@ export default function FormularioEvento({ acao, evento, contactos, membros, tec
       </Campo>
 
       <div className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 12, background: 'var(--superficie-2)' }}>
-        <span style={{ fontSize: 12, color: 'var(--texto-suave)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Deslocacao</span>
+        <span style={{ fontSize: 12, color: 'var(--texto-suave)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Deslocação</span>
         <DuasColunas>
-          <Campo etiqueta="Valor (EUR)">
+          <Campo etiqueta="Valor (€)">
             <input
               type="number"
               inputMode="decimal"
@@ -160,20 +168,20 @@ export default function FormularioEvento({ acao, evento, contactos, membros, tec
               placeholder="0"
             />
           </Campo>
-          <Campo etiqueta="Descricao">
+          <Campo etiqueta="Descrição">
             <input name="deslocacao_descricao" className="campo" defaultValue={evento?.deslocacao_descricao ?? ''} placeholder="120 km ida e volta" />
           </Campo>
         </DuasColunas>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderTop: '1px solid var(--linha)', paddingTop: 12 }}>
-          <span style={{ color: 'var(--texto-suave)', fontSize: 14 }}>Valor liquido</span>
+          <span style={{ color: 'var(--texto-suave)', fontSize: 14 }}>Valor líquido</span>
           <strong className="titulo" style={{ fontSize: 26, color: 'var(--acento)' }}>{euros(total)}</strong>
         </div>
       </div>
 
       <DuasColunas>
-        <Campo etiqueta="Tecnico de som">
+        <Campo etiqueta="Técnico de som">
           <select name="tecnico_id" className="campo" defaultValue={evento?.tecnico_id ?? ''}>
-            <option value="">Sem tecnico</option>
+            <option value="">Sem técnico</option>
             {tecnicos.map((t) => (
               <option key={t.id} value={t.id}>{t.nome}</option>
             ))}
@@ -218,15 +226,15 @@ export default function FormularioEvento({ acao, evento, contactos, membros, tec
       <input type="hidden" name="data_aprovacao" defaultValue={evento?.data_aprovacao ?? ''} />
 
       <Campo etiqueta="Contactos extra">
-        <input name="contactos_extra" className="campo" defaultValue={evento?.contactos_extra ?? ''} placeholder="Outro responsavel, telefone..." />
+        <input name="contactos_extra" className="campo" defaultValue={evento?.contactos_extra ?? ''} placeholder="Outro responsável, telefone..." />
       </Campo>
 
       <Campo etiqueta="Notas">
-        <textarea name="notas" className="campo" rows={3} style={{ paddingTop: 12, height: 'auto', resize: 'vertical' }} defaultValue={evento?.notas ?? ''} placeholder="Detalhes, condicoes, lembretes..." />
+        <textarea name="notas" className="campo" rows={3} style={{ paddingTop: 12, height: 'auto', resize: 'vertical' }} defaultValue={evento?.notas ?? ''} placeholder="Detalhes, condições, lembretes..." />
       </Campo>
 
       <button type="submit" className="botao" disabled={aGuardar}>
-        {evento ? 'Guardar alteracoes' : 'Criar evento'}
+        {evento ? 'Guardar alterações' : 'Criar evento'}
       </button>
     </form>
   );
@@ -272,12 +280,12 @@ function AvisoConflito({ conflito }: { conflito: { confirmados: any[]; pendentes
     >
       {indisponiveis.length > 0 && (
         <span style={{ fontSize: 13 }}>
-          <strong style={{ color: 'var(--estado-recusado)' }}>Indisponivel neste dia (calendario):</strong>{' '}
+          <strong style={{ color: 'var(--estado-recusado)' }}>Indisponível neste dia (calendário):</strong>{' '}
           {indisponiveis.join(', ')}
         </span>
       )}
       {haEventos && (
-        <strong style={{ color: 'var(--estado-orcamentado)', fontSize: 13 }}>Atencao: ja ha algo neste dia</strong>
+        <strong style={{ color: 'var(--estado-orcamentado)', fontSize: 13 }}>Atenção: já há algo neste dia</strong>
       )}
       {confirmados.map((e) => (
         <span key={e.id} style={{ fontSize: 13 }}>

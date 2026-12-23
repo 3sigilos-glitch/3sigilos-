@@ -55,10 +55,10 @@ function instanteDeParede(a: number, m: number, d: number, h: number, min: numbe
 
 const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MESES_LONGOS = [
-  'Janeiro', 'Fevereiro', 'Marco', 'Abril', 'Maio', 'Junho',
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
 ];
-const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
 // "sab, 12 dez" ou "25 jul a 2 ago" (com o ano se nao for o corrente).
 export function intervaloCurto(de: string, ate: string, hoje: string = hojeEmPortugal()): string {
@@ -667,9 +667,9 @@ export function linkEventoGoogle(uid: string, calendarioId: string | null): stri
 
 // Titulo de uma indisponibilidade, no formato que a app ja sabe ler.
 export function tituloIndisponibilidade(nome: string, motivo?: string): string {
-  const primeiro = (nome ?? '').trim().split(/\s+/)[0] || 'Alguem';
+  const primeiro = (nome ?? '').trim().split(/\s+/)[0] || 'Alguém';
   const extra = (motivo ?? '').replace(/\s+/g, ' ').trim();
-  return extra ? `${primeiro} indisponivel - ${extra}` : `${primeiro} indisponivel`;
+  return extra ? `${primeiro} indisponível - ${extra}` : `${primeiro} indisponível`;
 }
 
 // Endereco que abre o Google Calendar com uma indisponibilidade de dia inteiro

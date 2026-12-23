@@ -25,7 +25,7 @@ function lerFormulario(formData: FormData) {
 export async function criarMembro(formData: FormData) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('equipa').insert(lerFormulario(formData));
-  if (error) throw new Error(`Nao foi possivel criar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível criar: ${error.message}`);
   revalidatePath('/equipa');
   redirect('/equipa');
 }
@@ -33,7 +33,7 @@ export async function criarMembro(formData: FormData) {
 export async function atualizarMembro(id: string, formData: FormData) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('equipa').update(lerFormulario(formData)).eq('id', id);
-  if (error) throw new Error(`Nao foi possivel guardar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível guardar: ${error.message}`);
   revalidatePath('/equipa');
   redirect('/equipa');
 }
@@ -41,7 +41,7 @@ export async function atualizarMembro(id: string, formData: FormData) {
 export async function apagarMembro(id: string) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('equipa').delete().eq('id', id);
-  if (error) throw new Error(`Nao foi possivel apagar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível apagar: ${error.message}`);
   revalidatePath('/equipa');
   redirect('/equipa');
 }

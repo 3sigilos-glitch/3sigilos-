@@ -43,10 +43,10 @@ export async function carregarFollowUps(): Promise<{ itens: ItemFollowUp[]; dias
 function textoFollowUp(ev: Evento, definicoes: Definicoes | null): string {
   const banda = definicoes?.nome_banda ?? "N'ASA";
   const partes = [
-    `Ola, aqui ${banda}.`,
-    `Viemos so reforcar a proposta ${ev.referencia ?? ''} para ${ev.evento}${ev.data ? ` (${dataExtenso(ev.data)})` : ''}.`.replace('  ', ' '),
-    'Continuamos disponiveis e com todo o gosto em tocar para vos. Ha alguma novidade quanto a decisao?',
-    'Obrigado e ate breve.',
+    `Olá, aqui ${banda}.`,
+    `Viemos só reforçar a proposta ${ev.referencia ?? ''} para ${ev.evento}${ev.data ? ` (${dataExtenso(ev.data)})` : ''}.`.replace('  ', ' '),
+    'Continuamos disponíveis e com todo o gosto em tocar para vos. Há alguma novidade quanto à decisão?',
+    'Obrigado e até breve.',
     banda,
   ];
   return partes.join('\n');
@@ -128,9 +128,9 @@ export async function carregarBriefing(periodo: Periodo): Promise<{ eventos: Eve
 
 function textoBriefing(eventos: Evento[], periodo: Periodo, definicoes: Definicoes | null): string {
   const banda = definicoes?.nome_banda ?? "N'ASA";
-  const titulo = periodo === 'semana' ? 'Agenda da semana' : 'Agenda do mes';
+  const titulo = periodo === 'semana' ? 'Agenda da semana' : 'Agenda do mês';
   if (eventos.length === 0) {
-    return `${titulo} | ${banda}\n\nSem concertos agendados para este periodo.`;
+    return `${titulo} | ${banda}\n\nSem concertos agendados para este período.`;
   }
   const linhas = eventos.map((ev) => {
     const h = hora(ev.data);

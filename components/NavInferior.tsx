@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import BotaoCriar from '@/components/BotaoCriar';
 
-// Navegacao inferior, quatro destinos ao alcance do polegar.
+// Navegacao inferior: quatro destinos e, ao centro, o botao de criar.
 // A Agenda aponta para a lista de eventos (rota /eventos, rotulo Agenda).
 const SECCOES = [
   { href: '/painel', etiqueta: 'Painel', icone: IconePainel },
@@ -27,16 +28,17 @@ export default function NavInferior() {
         background: 'var(--superficie)',
         borderTop: '1px solid var(--linha)',
         display: 'grid',
-        gridTemplateColumns: `repeat(${SECCOES.length}, 1fr)`,
+        gridTemplateColumns: 'repeat(5, 1fr)',
         zIndex: 50,
       }}
     >
-      {SECCOES.map(({ href, etiqueta, icone: Icone }) => {
+      {SECCOES.map(({ href, etiqueta, icone: Icone }, i) => {
         const ativo = caminho === href || caminho.startsWith(`${href}/`);
-        return (
+        const destino = (
           <Link
             key={href}
             href={href}
+            aria-current={ativo ? 'page' : undefined}
             style={{
               position: 'relative',
               display: 'flex',
@@ -44,10 +46,8 @@ export default function NavInferior() {
               alignItems: 'center',
               justifyContent: 'center',
               gap: 4,
-              color: ativo ? 'var(--acento)' : 'var(--texto-suave)',
-              fontSize: 10,
-              letterSpacing: '0.03em',
-              textTransform: 'uppercase',
+              color: ativo ? 'var(--texto)' : 'var(--texto-suave)',
+              fontSize: 12,
               fontWeight: ativo ? 700 : 500,
               transition: 'color var(--dur) var(--curva)',
             }}
@@ -58,11 +58,10 @@ export default function NavInferior() {
                 style={{
                   position: 'absolute',
                   top: 0,
-                  width: 26,
-                  height: 2,
+                  width: 32,
+                  height: 3,
                   borderRadius: 2,
                   background: 'var(--acento)',
-                  boxShadow: '0 0 8px var(--acento)',
                 }}
               />
             )}
@@ -70,6 +69,8 @@ export default function NavInferior() {
             {etiqueta}
           </Link>
         );
+        // O botao de criar fica ao centro, entre a Agenda e as Setlists.
+        return i === 2 ? [<BotaoCriar key="criar" />, destino] : destino;
       })}
     </nav>
   );

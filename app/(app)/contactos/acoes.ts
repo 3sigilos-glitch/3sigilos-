@@ -24,7 +24,7 @@ function lerFormulario(formData: FormData) {
 export async function criarContacto(formData: FormData) {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.from('contactos').insert(lerFormulario(formData)).select('id').single();
-  if (error) throw new Error(`Nao foi possivel criar o contacto: ${error.message}`);
+  if (error) throw new Error(`Não foi possível criar o contacto: ${error.message}`);
   revalidatePath('/contactos');
   redirect(`/contactos/${data.id}`);
 }
@@ -32,7 +32,7 @@ export async function criarContacto(formData: FormData) {
 export async function atualizarContacto(id: string, formData: FormData) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('contactos').update(lerFormulario(formData)).eq('id', id);
-  if (error) throw new Error(`Nao foi possivel guardar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível guardar: ${error.message}`);
   revalidatePath('/contactos');
   revalidatePath(`/contactos/${id}`);
   redirect(`/contactos/${id}`);
@@ -41,7 +41,7 @@ export async function atualizarContacto(id: string, formData: FormData) {
 export async function apagarContacto(id: string) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('contactos').delete().eq('id', id);
-  if (error) throw new Error(`Nao foi possivel apagar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível apagar: ${error.message}`);
   revalidatePath('/contactos');
   redirect('/contactos');
 }

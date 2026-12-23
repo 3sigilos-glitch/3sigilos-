@@ -8,7 +8,7 @@ export function construirTextoProposta(evento: EventoDetalhado, definicoes: Defi
   const linhas: string[] = [];
   const nomeBanda = definicoes?.nome_banda ?? "N'ASA";
 
-  linhas.push(`Proposta ${evento.referencia ?? '(sem referencia)'}`);
+  linhas.push(`Proposta ${evento.referencia ?? '(sem referência)'}`);
   linhas.push('');
 
   if (definicoes?.texto_proposta_intro) {
@@ -24,21 +24,21 @@ export function construirTextoProposta(evento: EventoDetalhado, definicoes: Defi
   if (evento.contratante?.nome) linhas.push(`Para: ${evento.contratante.nome}`);
   linhas.push('');
 
-  linhas.push(`Valor do espetaculo: ${euros(evento.valor_base)}`);
+  linhas.push(`Valor do espetáculo: ${euros(evento.valor_base)}`);
   if ((evento.deslocacao_valor ?? 0) > 0) {
     const desc = evento.deslocacao_descricao ? ` (${evento.deslocacao_descricao})` : '';
-    linhas.push(`Deslocacao: ${euros(evento.deslocacao_valor)}${desc}`);
+    linhas.push(`Deslocação: ${euros(evento.deslocacao_valor)}${desc}`);
   }
   linhas.push(`Valor total: ${euros(evento.valor_total)}`);
   linhas.push('');
 
   if (evento.escalao?.condicoes) {
-    linhas.push(`Condicoes: ${evento.escalao.condicoes}`);
+    linhas.push(`Condições: ${evento.escalao.condicoes}`);
     linhas.push('');
   }
 
   if (definicoes?.link_materiais) {
-    linhas.push(`Materiais e mais informacao: ${definicoes.link_materiais}`);
+    linhas.push(`Materiais e mais informação: ${definicoes.link_materiais}`);
     linhas.push('');
   }
 

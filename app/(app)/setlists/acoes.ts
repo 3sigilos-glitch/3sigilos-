@@ -20,7 +20,7 @@ function lerFormulario(formData: FormData) {
 export async function criarSetlist(formData: FormData) {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.from('setlists').insert(lerFormulario(formData)).select('id').single();
-  if (error) throw new Error(`Nao foi possivel criar a setlist: ${error.message}`);
+  if (error) throw new Error(`Não foi possível criar a setlist: ${error.message}`);
   revalidatePath('/setlists');
   redirect(`/setlists/${data.id}`);
 }
@@ -28,7 +28,7 @@ export async function criarSetlist(formData: FormData) {
 export async function atualizarSetlist(id: string, formData: FormData) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('setlists').update(lerFormulario(formData)).eq('id', id);
-  if (error) throw new Error(`Nao foi possivel guardar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível guardar: ${error.message}`);
   revalidatePath('/setlists');
   revalidatePath(`/setlists/${id}`);
   redirect(`/setlists/${id}`);
@@ -37,7 +37,7 @@ export async function atualizarSetlist(id: string, formData: FormData) {
 export async function apagarSetlist(id: string) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('setlists').delete().eq('id', id);
-  if (error) throw new Error(`Nao foi possivel apagar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível apagar: ${error.message}`);
   revalidatePath('/setlists');
   redirect('/setlists');
 }
@@ -54,14 +54,14 @@ export async function adicionarMusica(setlistId: string, musicaId: string) {
     .maybeSingle();
   const ordem = (ultimo?.ordem ?? -1) + 1;
   const { error } = await supabase.from('setlist_musicas').insert({ setlist_id: setlistId, musica_id: musicaId, ordem });
-  if (error) throw new Error(`Nao foi possivel adicionar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível adicionar: ${error.message}`);
   revalidatePath(`/setlists/${setlistId}`);
 }
 
 export async function removerItem(setlistId: string, itemId: string) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('setlist_musicas').delete().eq('id', itemId);
-  if (error) throw new Error(`Nao foi possivel remover: ${error.message}`);
+  if (error) throw new Error(`Não foi possível remover: ${error.message}`);
   revalidatePath(`/setlists/${setlistId}`);
 }
 
@@ -70,7 +70,7 @@ export async function guardarOrdem(setlistId: string, idsOrdenados: string[]) {
   const supabase = await criarClienteServidor();
   for (let i = 0; i < idsOrdenados.length; i++) {
     const { error } = await supabase.from('setlist_musicas').update({ ordem: i }).eq('id', idsOrdenados[i]);
-    if (error) throw new Error(`Nao foi possivel guardar a ordem: ${error.message}`);
+    if (error) throw new Error(`Não foi possível guardar a ordem: ${error.message}`);
   }
   revalidatePath(`/setlists/${setlistId}`);
 }
@@ -86,6 +86,6 @@ export async function atualizarItem(
   if ('nota_rapida' in dados) registo.nota_rapida = dados.nota_rapida || null;
   if ('cifra_id' in dados) registo.cifra_id = dados.cifra_id || null;
   const { error } = await supabase.from('setlist_musicas').update(registo).eq('id', itemId);
-  if (error) throw new Error(`Nao foi possivel guardar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível guardar: ${error.message}`);
   revalidatePath(`/setlists/${setlistId}`);
 }

@@ -11,18 +11,20 @@ export default function MarcarIndisponibilidade({
   membroInicial,
   calendarioId,
   hoje,
+  diaInicial,
   abertoInicial = false,
 }: {
   equipa: MembroRef[];
   membroInicial: string | null;
   calendarioId: string | null;
   hoje: string;
+  diaInicial: string;
   abertoInicial?: boolean;
 }) {
   const [aberto, setAberto] = useState(abertoInicial);
   const [membroId, setMembroId] = useState(membroInicial ?? '');
-  const [de, setDe] = useState(hoje);
-  const [ate, setAte] = useState(hoje);
+  const [de, setDe] = useState(diaInicial);
+  const [ate, setAte] = useState(diaInicial);
   const [motivo, setMotivo] = useState('');
 
   if (!aberto) {
@@ -65,7 +67,7 @@ export default function MarcarIndisponibilidade({
             }}
           />
         </Campo>
-        <Campo etiqueta="Ate (inclusive)">
+        <Campo etiqueta="Até (inclusive)">
           <input type="date" className="campo" value={ateValido} min={de} onChange={(e) => setAte(e.target.value || de)} />
         </Campo>
       </div>
@@ -82,7 +84,7 @@ export default function MarcarIndisponibilidade({
 
       {membro && (
         <p style={{ fontSize: 13, color: 'var(--texto-suave)', lineHeight: 1.6 }}>
-          No calendario vai ficar <strong style={{ color: 'var(--texto)' }}>{titulo}</strong>, dia inteiro,{' '}
+          No calendário vai ficar <strong style={{ color: 'var(--texto)' }}>{titulo}</strong>, dia inteiro,{' '}
           {intervaloCurto(de, ateValido, hoje)}.
         </p>
       )}
@@ -99,7 +101,7 @@ export default function MarcarIndisponibilidade({
       </a>
 
       <p style={{ fontSize: 12, color: 'var(--texto-fraco)', lineHeight: 1.6 }}>
-        No Google Calendar, confirma que o calendario escolhido e o dos <strong>N&apos;ASA</strong> e carrega em
+        No Google Calendar, confirma que o calendário escolhido é o dos <strong>N&apos;ASA</strong> e carrega em
         Guardar. Aparece aqui em poucos minutos. Para alterar ou apagar, toca na indisponibilidade na lista.
       </p>
 

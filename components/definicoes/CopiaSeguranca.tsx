@@ -14,10 +14,10 @@ export default function CopiaSeguranca() {
   function submeter() {
     const ficheiro = inputRef.current?.files?.[0];
     if (!ficheiro) {
-      setMensagem({ tipo: 'erro', texto: 'Escolhe primeiro um ficheiro de copia de seguranca.' });
+      setMensagem({ tipo: 'erro', texto: 'Escolhe primeiro um ficheiro de cópia de segurança.' });
       return;
     }
-    if (!confirm('Restaurar a partir deste ficheiro? Os registos com o mesmo identificador vao ser atualizados.')) {
+    if (!confirm('Restaurar a partir deste ficheiro? Os registos com o mesmo identificador vão ser atualizados.')) {
       return;
     }
     setMensagem(null);
@@ -28,17 +28,17 @@ export default function CopiaSeguranca() {
         const resumo = await restaurarBackup(formData);
         setMensagem({ tipo: 'ok', texto: resumo });
       } catch (e: any) {
-        setMensagem({ tipo: 'erro', texto: e?.message ?? 'Nao foi possivel restaurar.' });
+        setMensagem({ tipo: 'erro', texto: e?.message ?? 'Não foi possível restaurar.' });
       }
     });
   }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <a href="/api/backup" className="botao">Descarregar copia de seguranca</a>
+      <a href="/api/backup" className="botao">Descarregar cópia de segurança</a>
       <p style={{ fontSize: 12, color: 'var(--texto-fraco)', lineHeight: 1.5, marginTop: -4 }}>
-        Guarda num ficheiro JSON toda a informacao: eventos, contactos, equipa, escaloes, repertorio,
-        recibos e definicoes. Guarda esse ficheiro num sitio seguro.
+        Guarda num ficheiro JSON toda a informação: eventos, contactos, equipa, escalões, repertório,
+        recibos e definições. Guarda esse ficheiro num sítio seguro.
       </p>
 
       <div style={{ borderTop: '1px solid var(--linha)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>

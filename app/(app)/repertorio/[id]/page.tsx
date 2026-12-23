@@ -32,37 +32,37 @@ export default async function PaginaMusica({ params }: { params: Promise<{ id: s
     <section style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <BotaoVoltar href="/repertorio" />
-        <Link href={`/repertorio/${id}/editar`} className="botao botao-secundario" style={{ width: 'auto' }}>Editar musica</Link>
+        <Link href={`/repertorio/${id}/editar`} className="botao botao-secundario" style={{ width: 'auto' }}>Editar música</Link>
       </div>
 
       <div>
         <h1 style={{ fontSize: 28 }}>{musica.musica}</h1>
         <span style={{ fontSize: 14, color: 'var(--texto-suave)' }}>
-          {[musica.artista_original, musica.decada && `anos ${musica.decada}`, musica.tom && `tom ${musica.tom}`, musica.duracao].filter(Boolean).join('  |  ')}
+          {[musica.artista_original, musica.decada && `anos ${musica.decada}`, musica.tom && `tom ${musica.tom}`, musica.duracao].filter(Boolean).join(', ')}
         </span>
       </div>
 
       {/* Versoes: cada um escolhe a que quer ver */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 className="rotulo-seccao">Versoes ({cifras.length})</h2>
-          <Link href={`/repertorio/${id}/cifras/nova`} className="botao" style={{ width: 'auto' }}>Nova versao</Link>
+          <h2 className="rotulo-seccao">Versões ({cifras.length})</h2>
+          <Link href={`/repertorio/${id}/cifras/nova`} className="botao" style={{ width: 'auto' }}>Nova versão</Link>
         </div>
 
         {cifras.length > 0 && (
           <p style={{ fontSize: 12, color: 'var(--texto-fraco)', lineHeight: 1.5 }}>
-            Toca em <strong style={{ color: 'var(--texto)' }}>Ver esta</strong> para escolheres a versao que queres ver no palco.
+            Toca em <strong style={{ color: 'var(--texto)' }}>Ver esta</strong> para escolheres a versão que queres ver no palco.
             {escolhaId ? (
               <> A tua escolha manda. </>
             ) : (
-              <> Sem escolher, aparece a versao do teu instrumento (definido em <Link href="/preferencias" style={{ color: 'var(--acento)' }}>As minhas cifras</Link>). </>
+              <> Sem escolher, aparece a versão do teu instrumento (definido em <Link href="/preferencias" style={{ color: 'var(--acento)' }}>As minhas cifras</Link>). </>
             )}
           </p>
         )}
 
         {cifras.length === 0 ? (
           <div className="cartao" style={{ color: 'var(--texto-suave)', textAlign: 'center' }}>
-            <p style={{ lineHeight: 1.6 }}>Sem cifras. Toca em <strong style={{ color: 'var(--texto)' }}>Nova versao</strong> para colar a primeira.</p>
+            <p style={{ lineHeight: 1.6 }}>Sem cifras. Toca em <strong style={{ color: 'var(--texto)' }}>Nova versão</strong> para colar a primeira.</p>
           </div>
         ) : (
           cifras.map((c) => {
@@ -83,10 +83,10 @@ export default async function PaginaMusica({ params }: { params: Promise<{ id: s
                 <Link href={`/repertorio/${id}/cifras/${c.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 5, flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                     <strong style={{ fontSize: 15 }}>{c.nome_versao}</strong>
-                    {eMinha && <Etiqueta texto="A que tu ves" />}
+                    {eMinha && <Etiqueta texto="A que tu vês" />}
                   </span>
                   <span style={{ fontSize: 12, color: 'var(--texto-suave)' }}>
-                    {[c.tom && `tom ${c.tom}`, c.numero_som && `som ${c.numero_som}`].filter(Boolean).join('  |  ') || 'sem tom definido'}
+                    {[c.tom && `tom ${c.tom}`, c.numero_som && `som ${c.numero_som}`].filter(Boolean).join(', ') || 'sem tom definido'}
                   </span>
                 </Link>
 
@@ -109,7 +109,7 @@ export default async function PaginaMusica({ params }: { params: Promise<{ id: s
         {escolhaId && (
           <form action={limparEscolhaVersao.bind(null, id)}>
             <button type="submit" style={{ background: 'transparent', border: 'none', color: 'var(--texto-suave)', fontSize: 13, textDecoration: 'underline', padding: '4px 0' }}>
-              Voltar ao automatico (pelo instrumento)
+              Voltar ao automático (pelo instrumento)
             </button>
           </form>
         )}
@@ -118,7 +118,7 @@ export default async function PaginaMusica({ params }: { params: Promise<{ id: s
       {/* Pre-visualizacao da versao que este membro ve */}
       {minha?.conteudo && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 className="rotulo-seccao">Como tu ves: {minha.nome_versao}</h2>
+          <h2 className="rotulo-seccao">Como tu vês: {minha.nome_versao}</h2>
           <div className="cartao" style={{ overflowX: 'auto' }}>
             <CifraFormatada conteudo={minha.conteudo} esconderAcordes={pref.esconderAcordes} soTonica={pref.soTonica} />
           </div>

@@ -40,7 +40,7 @@ export default async function SeccaoCalendario() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {sinc.alterados.length > 0 && (
         <div className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'var(--estado-pre-reserva)', background: 'rgba(74, 155, 216, 0.08)' }}>
-          <strong style={{ fontSize: 13, color: 'var(--estado-pre-reserva)' }}>Atualizado agora pelo calendario</strong>
+          <strong style={{ fontSize: 13, color: 'var(--estado-pre-reserva)' }}>Atualizado agora pelo calendário</strong>
           {sinc.alterados.map((m) => (
             <Link key={m.eventoId} href={`/eventos/${m.eventoId}`} style={{ fontSize: 13, lineHeight: 1.5 }}>
               <strong>{m.evento}</strong>: {rotuloEstado(m.de)} {'->'} <strong style={{ color: ESTADO_EVENTO[m.para].corVar }}>{rotuloEstado(m.para)}</strong>
@@ -52,19 +52,19 @@ export default async function SeccaoCalendario() {
 
       {avisos > 0 && (
         <div className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'var(--estado-orcamentado)', background: 'rgba(216, 155, 44, 0.08)' }}>
-          <strong style={{ fontSize: 13, color: 'var(--estado-orcamentado)' }}>Verificar: o calendario nao bate certo</strong>
+          <strong style={{ fontSize: 13, color: 'var(--estado-orcamentado)' }}>Verificar: o calendário não bate certo</strong>
           {sinc.mudouDia.map((m) => (
             <Link key={m.eventoId} href={`/eventos/${m.eventoId}`} style={{ fontSize: 13, lineHeight: 1.5 }}>
-              <strong>{m.evento}</strong>: na app a {intervaloCurto(m.diaApp, m.diaApp, hoje)}, no calendario a{' '}
+              <strong>{m.evento}</strong>: na app: {intervaloCurto(m.diaApp, m.diaApp, hoje)}, no calendário:{' '}
               {intervaloCurto(m.diaCalendario, m.diaCalendario, hoje)}
             </Link>
           ))}
           {sinc.desapareceu.map((m) => (
             <Link key={m.eventoId} href={`/eventos/${m.eventoId}`} style={{ fontSize: 13, lineHeight: 1.5 }}>
-              <strong>{m.evento}</strong> ({intervaloCurto(m.dia, m.dia, hoje)}): ja nao esta no calendario
+              <strong>{m.evento}</strong> ({intervaloCurto(m.dia, m.dia, hoje)}): já não está no calendário
             </Link>
           ))}
-          <span style={{ fontSize: 12, color: 'var(--texto-fraco)' }}>A app nao muda datas nem cancela por isto. Abre o evento e corrige se for preciso.</span>
+          <span style={{ fontSize: 12, color: 'var(--texto-fraco)' }}>A app não muda datas nem cancela por isto. Abre o evento e corrige se for preciso.</span>
         </div>
       )}
 
@@ -74,7 +74,7 @@ export default async function SeccaoCalendario() {
           style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'var(--estado-recusado)', background: 'rgba(216, 81, 74, 0.08)' }}
         >
           <strong style={{ fontSize: 13, color: 'var(--estado-recusado)' }}>
-            Atencao: concertos em dias com alguem indisponivel
+            Atenção: concertos em dias com alguém indisponível
           </strong>
           {conflitos.map((c) => (
             <Link key={c.eventoId} href={`/eventos/${c.eventoId}`} style={{ fontSize: 13, lineHeight: 1.5 }}>
@@ -88,7 +88,7 @@ export default async function SeccaoCalendario() {
 
       {(porImportar > 0 || outras.length > 0) && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <h2 className="rotulo-seccao">No calendario, por importar ({porImportar})</h2>
+          <h2 className="rotulo-seccao">No calendário, por importar ({porImportar})</h2>
 
           {/* Os mais proximos a vista; o resto recolhido, para nao empurrar a agenda. */}
           {provaveis.slice(0, VISIVEIS).map((c) => (
@@ -97,7 +97,7 @@ export default async function SeccaoCalendario() {
           {provaveis.length > VISIVEIS && (
             <details>
               <summary style={{ fontSize: 13, color: 'var(--acento-forte)', cursor: 'pointer', minHeight: 32 }}>
-                Ver mais {provaveis.length - VISIVEIS} do calendario
+                Ver mais {provaveis.length - VISIVEIS} do calendário
               </summary>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
                 {provaveis.slice(VISIVEIS).map((c) => (
@@ -111,14 +111,14 @@ export default async function SeccaoCalendario() {
             <div key={concerto.uid} className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'var(--estado-orcamentado)' }}>
               <Detalhes concerto={concerto} hoje={hoje} indisponiveis={nomesIndisponiveis(proximas, concerto.dia)} />
               <span style={{ fontSize: 13, color: 'var(--estado-orcamentado)', lineHeight: 1.5 }}>
-                Nesse dia ja tens na agenda: <Link href={`/eventos/${existente.id}`} style={{ fontWeight: 700, textDecoration: 'underline' }}>{existente.evento}</Link>.
-                Se for o mesmo concerto, nao importes.
+                Nesse dia já tens na agenda: <Link href={`/eventos/${existente.id}`} style={{ fontWeight: 700, textDecoration: 'underline' }}>{existente.evento}</Link>.
+                Se for o mesmo concerto, não importes.
               </span>
               <BotaoImportarCalendario
                 acao={importarDoCalendario.bind(null, concerto.uid, true)}
-                etiqueta="E outro concerto, importar"
+                etiqueta="É outro concerto, importar"
                 secundario
-                confirmacao={`Ja existe "${existente.evento}" nesse dia. Importar "${concerto.nome}" como um concerto diferente?`}
+                confirmacao={`Já existe "${existente.evento}" nesse dia. Importar "${concerto.nome}" como um concerto diferente?`}
               />
             </div>
           ))}
@@ -126,7 +126,7 @@ export default async function SeccaoCalendario() {
           {outras.length > 0 && (
             <details>
               <summary style={{ fontSize: 13, color: 'var(--texto-suave)', cursor: 'pointer', minHeight: 32 }}>
-                Outras entradas do calendario ({outras.length}), que nao parecem concertos
+                Outras entradas do calendário ({outras.length}), que não parecem concertos
               </summary>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
                 {outras.map((c) => (
@@ -139,24 +139,10 @@ export default async function SeccaoCalendario() {
       )}
 
       {proximas.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-            <h2 className="rotulo-seccao">Indisponibilidades</h2>
-            <span style={{ display: 'flex', gap: 14 }}>
-              <Link href="/disponibilidade?marcar=1#marcar" style={{ fontSize: 13, color: 'var(--acento-forte)' }}>
-                + Marcar
-              </Link>
-              <Link href="/disponibilidade" style={{ fontSize: 13, color: 'var(--acento-forte)' }}>
-                Ver todas ({proximas.length})
-              </Link>
-            </span>
-          </div>
-          <div className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {proximas.slice(0, 5).map((i) => (
-              <LinhaIndisponibilidade key={i.uid} item={i} hoje={hoje} />
-            ))}
-          </div>
-        </div>
+        <p style={{ fontSize: 14, color: 'var(--texto-suave)' }}>
+          {proximas.length === 1 ? '1 indisponibilidade marcada' : `${proximas.length} indisponibilidades marcadas`}.{' '}
+          <Link href="/disponibilidade" style={{ color: 'var(--acento-forte)' }}>Ver quem e quando</Link>
+        </p>
       )}
     </div>
   );
@@ -169,17 +155,17 @@ function Detalhes({ concerto, hoje, indisponiveis = [] }: { concerto: ConcertoCa
       <span style={{ fontSize: 12, color: 'var(--texto-suave)' }}>
         {intervaloCurto(concerto.dia, concerto.dia, hoje)}
         {concerto.hora ? `, ${concerto.hora}` : ''}
-        {concerto.valor > 0 ? `  |  ${euros(concerto.valor)}` : ''}
+        {concerto.valor > 0 ? `, ${euros(concerto.valor)}` : ''}
       </span>
       {concerto.titulo !== concerto.nome && (
         <span style={{ fontSize: 12, color: 'var(--texto-fraco)', overflowWrap: 'anywhere' }}>
-          No calendario: {concerto.titulo}
+          No calendário: {concerto.titulo}
         </span>
       )}
       {/* So um aviso: nao impede a importacao (quem marcou pode ja ter aceitado o concerto). */}
       {indisponiveis.length > 0 && (
         <span style={{ fontSize: 12, color: 'var(--estado-recusado)' }}>
-          Indisponivel nesse dia: {indisponiveis.join(', ')}
+          Indisponível nesse dia: {indisponiveis.join(', ')}
         </span>
       )}
     </div>
@@ -239,7 +225,7 @@ export async function AvisoIndisponiveis({ dia }: { dia: string | null }) {
       className="cartao"
       style={{ display: 'flex', flexDirection: 'column', gap: 4, borderColor: 'var(--estado-recusado)', background: 'rgba(216, 81, 74, 0.08)' }}
     >
-      <strong style={{ fontSize: 13, color: 'var(--estado-recusado)' }}>Indisponivel neste dia (calendario)</strong>
+      <strong style={{ fontSize: 13, color: 'var(--estado-recusado)' }}>Indisponível neste dia (calendário)</strong>
       <span style={{ fontSize: 14 }}>{nomes.join(', ')}</span>
     </div>
   );

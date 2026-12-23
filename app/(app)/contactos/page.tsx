@@ -28,7 +28,7 @@ export default async function PaginaContactos() {
       {contactos.length === 0 ? (
         <EstadoVazio
           titulo="Sem contactos"
-          texto="Guarda aqui quem contrata a banda (camaras, juntas, associacoes, motards) com o historico de cada um."
+          texto="Guarda aqui quem contrata a banda (câmaras, juntas, associações, motards) com o histórico de cada um."
           accaoHref="/contactos/novo"
           accaoEtiqueta="Novo contacto"
         />
@@ -36,14 +36,16 @@ export default async function PaginaContactos() {
         grupos.map(([tipo, lista]) => (
           <div key={tipo} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <h2 className="rotulo-seccao">{tipo}</h2>
+            <div className="linhas">
             {lista.map((c) => (
-              <Link key={c.id} href={`/contactos/${c.id}`} className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <Link key={c.id} href={`/contactos/${c.id}`} className="linha" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
                 <strong style={{ fontSize: 16 }}>{c.nome}</strong>
                 <span style={{ fontSize: 13, color: 'var(--texto-suave)' }}>
-                  {[c.entidade, c.concelho, c.telefone].filter(Boolean).join('  |  ') || 'Sem detalhes'}
+                  {[c.entidade, c.concelho, c.telefone].filter(Boolean).join(', ') || 'Sem detalhes'}
                 </span>
               </Link>
             ))}
+            </div>
           </div>
         ))
       )}

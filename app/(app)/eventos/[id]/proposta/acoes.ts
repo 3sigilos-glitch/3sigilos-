@@ -17,14 +17,14 @@ export async function gerarProposta(eventoId: string) {
   }
 
   const { data: referencia, error: erroRef } = await supabase.rpc('gerar_referencia');
-  if (erroRef) throw new Error(`Nao foi possivel gerar a referencia: ${erroRef.message}`);
+  if (erroRef) throw new Error(`Não foi possível gerar a referência: ${erroRef.message}`);
 
   const hoje = new Date().toISOString().slice(0, 10);
   const { error } = await supabase
     .from('eventos')
     .update({ referencia, data_proposta: hoje })
     .eq('id', eventoId);
-  if (error) throw new Error(`Nao foi possivel guardar a referencia: ${error.message}`);
+  if (error) throw new Error(`Não foi possível guardar a referência: ${error.message}`);
 
   revalidatePath(`/eventos/${eventoId}`);
   revalidatePath(`/eventos/${eventoId}/proposta`);
@@ -34,7 +34,7 @@ export async function gerarProposta(eventoId: string) {
 export async function arquivarProposta(eventoId: string) {
   const supabase = await criarClienteServidor();
   const [evento, definicoes] = await Promise.all([obterEvento(eventoId), obterDefinicoes()]);
-  if (!evento) throw new Error('Evento nao encontrado.');
+  if (!evento) throw new Error('Evento não encontrado.');
 
   const pdf = await gerarPdfProposta(evento, definicoes);
   const caminho = `${eventoId}.pdf`;
@@ -45,8 +45,8 @@ export async function arquivarProposta(eventoId: string) {
 
   if (error) {
     throw new Error(
-      `Nao foi possivel arquivar no Storage: ${error.message}. ` +
-        'Confirma que existe o balde "propostas" (ver migracao 0004 e README).'
+      `Não foi possível arquivar no Storage: ${error.message}. ` +
+        'Confirma que existe o balde "propostas" (ver migração 0004 e README).'
     );
   }
 }
@@ -57,13 +57,13 @@ export async function arquivarProposta(eventoId: string) {
 export async function enviarPropostaEmail(eventoId: string) {
   const chave = process.env.RESEND_API_KEY;
   if (!chave) {
-    throw new Error('Envio automatico nao configurado. Define RESEND_API_KEY ou usa o rascunho de email.');
+    throw new Error('Envio automático não configurado. Define RESEND_API_KEY ou usa o rascunho de email.');
   }
 
   const [evento, definicoes] = await Promise.all([obterEvento(eventoId), obterDefinicoes()]);
-  if (!evento) throw new Error('Evento nao encontrado.');
+  if (!evento) throw new Error('Evento não encontrado.');
   const destino = evento.contratante?.email;
-  if (!destino) throw new Error('O contratante nao tem email. Acrescenta o email no contacto.');
+  if (!destino) throw new Error('O contratante não tem email. Acrescenta o email no contacto.');
 
   const pdf = await gerarPdfProposta(evento, definicoes);
   const remetente = process.env.RESEND_FROM ?? 'N\'ASA <propostas@nasa.pt>';
@@ -84,6 +84,6 @@ export async function enviarPropostaEmail(eventoId: string) {
 
   if (!resposta.ok) {
     const detalhe = await resposta.text();
-    throw new Error(`O servico de email recusou o envio: ${detalhe}`);
+    throw new Error(`O serviço de email recusou o envio: ${detalhe}`);
   }
 }

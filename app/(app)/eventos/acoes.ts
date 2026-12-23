@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { criarClienteServidor } from '@/lib/supabase/server';
 import { deLocalParaIso } from '@/lib/formatar';
 import type { EstadoEvento } from '@/lib/tipos';
-import { diaEmPortugal, procurarNaAgenda, somarDias, tecnicoNoTitulo, type EventoApp } from '@/lib/calendario';
+import { procurarNaAgenda, somarDias, tecnicoNoTitulo, type EventoApp } from '@/lib/calendario';
 import { indisponiveisEm, obterConcertoDoCalendario, obterTecnicos } from '@/lib/calendarioDados';
 
 // Le os campos do formulario e monta o registo do evento.
@@ -69,7 +69,7 @@ export async function criarEvento(formData: FormData) {
 
   const { data, error } = await supabase.from('eventos').insert(registo).select('id').single();
   if (error) {
-    throw new Error(`Nao foi possivel criar o evento: ${error.message}`);
+    throw new Error(`Não foi possível criar o evento: ${error.message}`);
   }
 
   // Um concerto realizado passa a aparecer logo em Recibos, na lista Por passar.
@@ -84,7 +84,7 @@ export async function atualizarEvento(id: string, formData: FormData) {
 
   const { error } = await supabase.from('eventos').update(registo).eq('id', id);
   if (error) {
-    throw new Error(`Nao foi possivel guardar as alteracoes: ${error.message}`);
+    throw new Error(`Não foi possível guardar as alterações: ${error.message}`);
   }
 
   if (registo.estado === 'realizado') revalidatePath('/recibos');
@@ -98,7 +98,7 @@ export async function apagarEvento(id: string) {
   // So o admin consegue apagar (garantido pelo RLS). Se nao for, o RLS bloqueia.
   const { error } = await supabase.from('eventos').delete().eq('id', id);
   if (error) {
-    throw new Error(`Nao foi possivel apagar: ${error.message}`);
+    throw new Error(`Não foi possível apagar: ${error.message}`);
   }
   revalidatePath('/eventos');
   redirect('/eventos');
@@ -114,7 +114,7 @@ export async function verificarConflitoData(dataIso: string, idAtual?: string) {
   let indisponiveis: string[] = [];
   try {
     const instante = new Date(dataIso);
-    if (!Number.isNaN(instante.getTime())) indisponiveis = await indisponiveisEm(diaEmPortugal(instante));
+    if (!Number.isNaN(instante.getTime())) indisponiveis = await indisponiveisEm(instante.toISOString().slice(0, 10));
   } catch {
     indisponiveis = [];
   }
@@ -122,9 +122,9 @@ export async function verificarConflitoData(dataIso: string, idAtual?: string) {
   const supabase = await criarClienteServidor();
   const dia = new Date(dataIso);
   const inicio = new Date(dia);
-  inicio.setHours(0, 0, 0, 0);
+  inicio.setUTCHours(0, 0, 0, 0);
   const fim = new Date(dia);
-  fim.setHours(23, 59, 59, 999);
+  fim.setUTCHours(23, 59, 59, 999);
 
   let consulta = supabase
     .from('eventos')
@@ -157,7 +157,7 @@ export async function importarDoCalendario(uid: string, outroConcerto = false): 
   let destino: string;
   try {
     const concerto = await obterConcertoDoCalendario(uid);
-    if (!concerto) return { erro: 'Esta entrada ja nao esta no calendario. Atualiza a pagina.' };
+    if (!concerto) return { erro: 'Esta entrada já não está no calendário. Atualiza a página.' };
 
     const supabase = await criarClienteServidor();
     const colunas = 'id, evento, local, concelho, data, estado, calendar_event_id';
@@ -169,7 +169,7 @@ export async function importarDoCalendario(uid: string, outroConcerto = false): 
         .gte('data', somarDias(concerto.dia, -2))
         .lt('data', somarDias(concerto.dia, 3)),
     ]);
-    if (ligados.error || perto.error) return { erro: 'Nao foi possivel confirmar a agenda. Tenta outra vez.' };
+    if (ligados.error || perto.error) return { erro: 'Não foi possível confirmar a agenda. Tenta outra vez.' };
 
     const existentes = [...((ligados.data as EventoApp[]) ?? []), ...((perto.data as EventoApp[]) ?? [])];
     const { igual, mesmoDia } = procurarNaAgenda(concerto, existentes);
@@ -180,7 +180,7 @@ export async function importarDoCalendario(uid: string, outroConcerto = false): 
       destino = `/eventos/${mesmoDia.id}`;
     } else {
       const tecnico = tecnicoNoTitulo(concerto.titulo, await obterTecnicos());
-      const notas = [`Importado do calendario: "${concerto.titulo}"`, concerto.descricao].filter(Boolean).join('\n');
+      const notas = [`Importado do calendário: "${concerto.titulo}"`, concerto.descricao].filter(Boolean).join('\n');
       const { data: novo, error } = await supabase
         .from('eventos')
         .insert({
@@ -196,11 +196,11 @@ export async function importarDoCalendario(uid: string, outroConcerto = false): 
         })
         .select('id')
         .single();
-      if (error || !novo) return { erro: `Nao foi possivel importar: ${error?.message ?? 'erro desconhecido'}` };
+      if (error || !novo) return { erro: `Não foi possível importar: ${error?.message ?? 'erro desconhecido'}` };
       destino = `/eventos/${novo.id}`;
     }
   } catch {
-    return { erro: 'Nao foi possivel importar agora. Tenta outra vez.' };
+    return { erro: 'Não foi possível importar agora. Tenta outra vez.' };
   }
 
   revalidatePath('/eventos');

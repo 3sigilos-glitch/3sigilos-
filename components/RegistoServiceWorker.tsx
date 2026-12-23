@@ -12,6 +12,12 @@ export default function RegistoServiceWorker() {
           console.error('Falha ao registar o service worker:', erro);
         });
       };
+      // Muitas vezes a pagina ja acabou de carregar quando isto corre: nesse caso
+      // o evento 'load' ja passou e regista-se logo.
+      if (document.readyState === 'complete') {
+        registar();
+        return;
+      }
       window.addEventListener('load', registar);
       return () => window.removeEventListener('load', registar);
     }

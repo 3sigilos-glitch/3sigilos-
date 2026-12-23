@@ -6,6 +6,7 @@ import BotaoApagar from '@/components/BotaoApagar';
 import { obterContacto } from '@/lib/consultas';
 import { obterSessao } from '@/lib/sessao';
 import { apagarContacto } from '../acoes';
+import { linkTelefone } from '@/lib/concerto';
 import { dataExtenso, euros } from '@/lib/formatar';
 import { TIPO_CONTACTO, type TipoContacto } from '@/lib/tipos';
 
@@ -31,15 +32,15 @@ export default async function PaginaFichaContacto({ params }: { params: Promise<
 
       <div className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {contacto.entidade && <Linha rotulo="Entidade" valor={contacto.entidade} />}
-        {contacto.telefone && <Linha rotulo="Telefone" valor={contacto.telefone} />}
-        {contacto.email && <Linha rotulo="Email" valor={contacto.email} />}
+        {contacto.telefone && <Linha rotulo="Telefone" valor={contacto.telefone} href={linkTelefone(contacto.telefone)} />}
+        {contacto.email && <Linha rotulo="Email" valor={contacto.email} href={`mailto:${contacto.email}`} />}
         {contacto.concelho && <Linha rotulo="Concelho" valor={contacto.concelho} />}
         {contacto.notas && <p style={{ color: 'var(--texto-suave)', lineHeight: 1.6, fontSize: 14, marginTop: 4 }}>{contacto.notas}</p>}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h2 className="rotulo-seccao">
-          Historico de eventos ({contacto.eventos.length})
+          Histórico de eventos ({contacto.eventos.length})
         </h2>
         {contacto.eventos.length === 0 ? (
           <p style={{ color: 'var(--texto-suave)', fontSize: 14 }}>Ainda sem eventos com este contratante.</p>
@@ -66,11 +67,11 @@ export default async function PaginaFichaContacto({ params }: { params: Promise<
   );
 }
 
-function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
+function Linha({ rotulo, valor, href }: { rotulo: string; valor: string; href?: string | null }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontSize: 14 }}>
       <span style={{ color: 'var(--texto-suave)' }}>{rotulo}</span>
-      <span style={{ textAlign: 'right' }}>{valor}</span>
+      {href ? <a href={href} style={{ textAlign: 'right', color: 'var(--acento-forte)' }}>{valor}</a> : <span style={{ textAlign: 'right' }}>{valor}</span>}
     </div>
   );
 }

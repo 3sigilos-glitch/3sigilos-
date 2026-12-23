@@ -16,8 +16,8 @@ export default async function PaginaPreferencias() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <h1 style={{ fontSize: 28 }}>As minhas cifras</h1>
         <p style={{ color: 'var(--texto-suave)', fontSize: 14, lineHeight: 1.6 }}>
-          Escolhe como queres ver as cifras no palco. So muda o que tu ves: os outros continuam a ver as suas.
-          Tambem podes mexer nestas opcoes ali mesmo no modo palco, e ficam guardadas.
+          Escolhe como queres ver as cifras no palco. Só muda o que tu vês: os outros continuam a ver as suas.
+          Também podes mexer nestas opções ali mesmo no modo palco, e ficam guardadas.
         </p>
       </div>
 

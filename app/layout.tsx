@@ -45,7 +45,6 @@ export const viewport: Viewport = {
   themeColor: '#0a0a0b',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
   // Permite que a app ocupe o ecra todo, por baixo do entalhe.
   viewportFit: 'cover',
 };

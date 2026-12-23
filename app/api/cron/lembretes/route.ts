@@ -16,13 +16,13 @@ export async function GET(request: Request) {
   if (segredo) {
     const auth = request.headers.get('authorization');
     if (auth !== `Bearer ${segredo}`) {
-      return new Response('Nao autorizado', { status: 401 });
+      return new Response('Não autorizado', { status: 401 });
     }
   }
 
   const chaveEmail = process.env.RESEND_API_KEY;
   if (!chaveEmail) {
-    return Response.json({ ok: false, motivo: 'RESEND_API_KEY nao definido.' }, { status: 200 });
+    return Response.json({ ok: false, motivo: 'RESEND_API_KEY não definido.' }, { status: 200 });
   }
 
   const supabase = criarClienteServico();
@@ -66,7 +66,7 @@ export async function GET(request: Request) {
     const sitio = [ev.local, ev.concelho].filter(Boolean).join(', ');
     return `- ${dataExtenso(ev.data)}${h ? `, ${h}` : ''}: ${ev.evento}${sitio ? `, ${sitio}` : ''} (faltam ${diasAte(ev.data) ?? 0} dias)`;
   });
-  const texto = `Concertos confirmados nos proximos ${dias} dias:\n\n${linhas.join('\n')}`;
+  const texto = `Concertos confirmados nos próximos ${dias} dias:\n\n${linhas.join('\n')}`;
 
   const resposta = await fetch('https://api.resend.com/emails', {
     method: 'POST',

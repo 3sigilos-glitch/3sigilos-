@@ -6,7 +6,7 @@ import { useTransition } from 'react';
 // o renderiza). A accao em si esta protegida pelo RLS no servidor.
 export default function BotaoApagar({
   acao,
-  confirmacao = 'Tens a certeza? Esta accao nao se pode desfazer.',
+  confirmacao = 'Tens a certeza? Esta ação não se pode desfazer.',
   etiqueta = 'Apagar',
 }: {
   acao: () => Promise<void>;

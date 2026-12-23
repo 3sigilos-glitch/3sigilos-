@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [evento, definicoes] = await Promise.all([obterEvento(id), obterDefinicoes()]);
-  if (!evento) return new Response('Evento nao encontrado', { status: 404 });
+  if (!evento) return new Response('Evento não encontrado', { status: 404 });
 
   const pdf = await gerarPdfProposta(evento, definicoes);
   const nome = `proposta-${evento.referencia ?? id}.pdf`;
