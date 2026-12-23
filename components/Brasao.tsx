@@ -9,7 +9,7 @@ export default function Brasao({ largura = 240 }: { largura?: number }) {
   return (
     <img
       src="/logo-emblema.jpg"
-      alt="N'ASA, tributo ao rock portugues"
+      alt="N'ASA, tributo ao rock português"
       width={largura}
       style={{
         width: largura,

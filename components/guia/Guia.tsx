@@ -7,6 +7,7 @@ import {
   IlustracaoBoasVindas,
   IlustracaoPainel,
   IlustracaoAgenda,
+  IlustracaoMes,
   IlustracaoCalendario,
   IlustracaoDisponibilidade,
   IlustracaoRecibos,
@@ -20,7 +21,7 @@ import {
 // e em /guia. Passa-se com o dedo, com as setas ou com os botoes.
 
 // Mudar esta versao volta a mostrar o guia a todos (por exemplo, com novidades).
-export const VERSAO_GUIA = '2026-11';
+export const VERSAO_GUIA = '2026-12';
 export const CHAVE_GUIA = 'nasa-guia-visto';
 export const EVENTO_GUIA_VISTO = 'nasa:guia-visto';
 
@@ -63,7 +64,8 @@ const PASSOS: Passo[] = [
   {
     secao: 'Painel',
     titulo: 'O ponto de partida',
-    texto: 'O próximo concerto em destaque, os números do mês e um resumo do que o calendário Google tem para ti. Cada cartão abre com um toque.',
+    texto: 'O próximo concerto vem num bilhete: quando, onde e o que ainda falta tratar. Por baixo está tudo o que precisa de alguém, e cada linha abre com um toque.',
+    novo: true,
     href: '/painel',
     verNaApp: 'Abrir o Painel',
     ilustracao: <IlustracaoPainel />,
@@ -73,7 +75,7 @@ const PASSOS: Passo[] = [
     titulo: 'Concertos e propostas',
     texto: (
       <>
-        Os próximos concertos por ordem, com o estado de cada um. Os que já passaram vão sozinhos para o{' '}
+        Número cheio é concerto confirmado; número só com contorno ainda está por confirmar. Os que já passaram vão sozinhos para o{' '}
         <strong>Arquivo</strong>. Se alguém estiver indisponível num dia de concerto, a app avisa.
       </>
     ),
@@ -81,6 +83,20 @@ const PASSOS: Passo[] = [
     href: '/eventos',
     verNaApp: 'Abrir a Agenda',
     ilustracao: <IlustracaoAgenda />,
+  },
+  {
+    secao: 'Vista de mês',
+    titulo: '«Têm datas livres?»',
+    texto: (
+      <>
+        No separador <strong>Mês</strong> vês concertos e indisponibilidades no mesmo calendário. A app diz que sextas e
+        sábados estão livres, prontos a copiar para quem pergunta.
+      </>
+    ),
+    novo: true,
+    href: '/eventos?vista=mes',
+    verNaApp: 'Abrir a vista de mês',
+    ilustracao: <IlustracaoMes />,
   },
   {
     secao: 'Calendário Google',
@@ -128,7 +144,8 @@ const PASSOS: Passo[] = [
   {
     secao: 'Setlists e palco',
     titulo: 'A cifra no ecrã todo',
-    texto: 'Cada concerto tem a sua setlist. No modo palco a cifra ocupa o ecrã: muda de música, de tom e de tamanho com um toque.',
+    texto: 'Cada concerto tem a sua setlist. No modo palco muda o tom, salta para qualquer música e deixa a cifra rolar sozinha. Abre a setlist uma vez com rede e fica guardada para tocares sem ela.',
+    novo: true,
     href: '/setlists',
     verNaApp: 'Abrir Setlists',
     ilustracao: <IlustracaoPalco />,
@@ -243,7 +260,7 @@ export default function Guia({ aberto, onFechar }: { aberto: boolean; onFechar: 
             ))}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="carimbo" style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--texto-fraco)' }}>
+            <span style={{ fontSize: 13, color: 'var(--texto-suave)' }}>
               Guia da app · {indice + 1} de {PASSOS.length}
             </span>
             <button type="button" onClick={() => onFechar(false)} className="guia-saltar">

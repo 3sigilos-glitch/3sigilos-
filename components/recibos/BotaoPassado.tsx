@@ -18,7 +18,7 @@ export default function BotaoPassado({ id, passado }: { id: string; passado: boo
             await alternarPassado(id, !passado);
             mostrarToast('ok', !passado ? 'Recibo marcado como passado' : 'Recibo por passar');
           } catch {
-            mostrarToast('erro', 'Nao foi possivel atualizar o recibo');
+            mostrarToast('erro', 'Não foi possível atualizar o recibo');
           }
         })
       }

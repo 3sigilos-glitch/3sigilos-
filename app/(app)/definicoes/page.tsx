@@ -17,7 +17,7 @@ export default async function PaginaDefinicoes() {
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <BotaoVoltar href="/painel" />
-      <h1 style={{ fontSize: 30 }}>Definicoes</h1>
+      <h1 style={{ fontSize: 30 }}>Definições</h1>
 
       {/* Parametros gerais e textos da proposta */}
       <form action={guardarDefinicoes} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -39,7 +39,7 @@ export default async function PaginaDefinicoes() {
           <Campo etiqueta="Dias lembrete">
             <input type="number" name="dias_lembrete_preconcerto" className="campo" defaultValue={definicoes?.dias_lembrete_preconcerto ?? 15} />
           </Campo>
-          <Campo etiqueta="Proxima referencia">
+          <Campo etiqueta="Próxima referência">
             <input type="number" name="proxima_referencia" className="campo" defaultValue={definicoes?.proxima_referencia ?? 50} />
           </Campo>
         </div>
@@ -49,24 +49,24 @@ export default async function PaginaDefinicoes() {
         </Campo>
 
         <h2 className="rotulo-seccao" style={{ marginTop: 8 }}>Textos da proposta</h2>
-        <Campo etiqueta="Introducao">
+        <Campo etiqueta="Introdução">
           <textarea name="texto_proposta_intro" className="campo" rows={3} style={{ paddingTop: 12, height: 'auto', resize: 'vertical' }} defaultValue={definicoes?.texto_proposta_intro ?? ''} />
         </Campo>
         <Campo etiqueta="Fecho">
           <textarea name="texto_proposta_fecho" className="campo" rows={2} style={{ paddingTop: 12, height: 'auto', resize: 'vertical' }} defaultValue={definicoes?.texto_proposta_fecho ?? ''} />
         </Campo>
 
-        <button type="submit" className="botao">Guardar definicoes</button>
+        <button type="submit" className="botao">Guardar definições</button>
       </form>
 
       {/* Escaloes */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 className="rotulo-seccao">Escaloes</h2>
+          <h2 className="rotulo-seccao">Escalões</h2>
           <Link href="/definicoes/escaloes/novo" className="botao" style={{ width: 'auto' }}>Novo</Link>
         </div>
         {escaloes.length === 0 ? (
-          <p style={{ color: 'var(--texto-suave)', fontSize: 14 }}>Sem escaloes. Cria o primeiro.</p>
+          <p style={{ color: 'var(--texto-suave)', fontSize: 14 }}>Sem escalões. Cria o primeiro.</p>
         ) : (
           escaloes.map((e) => (
             <Link key={e.id} href={`/definicoes/escaloes/${e.id}`} className="cartao" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
@@ -90,7 +90,7 @@ export default async function PaginaDefinicoes() {
 
       {/* Copias de seguranca */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <h2 className="rotulo-seccao">Copias de seguranca</h2>
+        <h2 className="rotulo-seccao">Cópias de segurança</h2>
         <div className="cartao">
           <CopiaSeguranca />
         </div>

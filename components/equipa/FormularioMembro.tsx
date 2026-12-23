@@ -15,10 +15,10 @@ export default function FormularioMembro({ acao, membro }: { acao: Acao; membro?
         <Campo etiqueta="Papel">
           <select name="papel" className="campo" defaultValue={membro?.papel ?? 'membro'}>
             <option value="membro">Membro</option>
-            <option value="tecnico">Tecnico</option>
+            <option value="tecnico">Técnico</option>
           </select>
         </Campo>
-        <Campo etiqueta="Funcao ou instrumento">
+        <Campo etiqueta="Função ou instrumento">
           <input name="funcao_instrumento" className="campo" defaultValue={membro?.funcao_instrumento ?? ''} placeholder="Voz, guitarra, som..." />
         </Campo>
       </div>
@@ -41,7 +41,7 @@ export default function FormularioMembro({ acao, membro }: { acao: Acao; membro?
         <span style={{ fontSize: 15 }}>Ativo na banda</span>
       </label>
 
-      <button type="submit" className="botao">{membro ? 'Guardar alteracoes' : 'Adicionar elemento'}</button>
+      <button type="submit" className="botao">{membro ? 'Guardar alterações' : 'Adicionar elemento'}</button>
     </form>
   );
 }

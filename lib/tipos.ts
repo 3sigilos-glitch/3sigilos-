@@ -164,8 +164,8 @@ export const TAGS_CIFRA = ['GERAL', 'VOZ', 'GUITARRA', 'BAIXO', 'TECLAS', 'BATER
 // -----------------------------------------------------------------------------
 
 export const ESTADO_EVENTO: Record<EstadoEvento, { rotulo: string; corVar: string }> = {
-  orcamentado: { rotulo: 'Orcamentado', corVar: 'var(--estado-orcamentado)' },
-  pre_reserva: { rotulo: 'Pre-reserva', corVar: 'var(--estado-pre-reserva)' },
+  orcamentado: { rotulo: 'Orçamentado', corVar: 'var(--estado-orcamentado)' },
+  pre_reserva: { rotulo: 'Pré-reserva', corVar: 'var(--estado-pre-reserva)' },
   confirmado: { rotulo: 'Confirmado', corVar: 'var(--estado-confirmado)' },
   realizado: { rotulo: 'Realizado', corVar: 'var(--estado-realizado)' },
   recusado: { rotulo: 'Recusado', corVar: 'var(--estado-recusado)' },
@@ -173,9 +173,9 @@ export const ESTADO_EVENTO: Record<EstadoEvento, { rotulo: string; corVar: strin
 };
 
 export const TIPO_CONTACTO: Record<TipoContacto, string> = {
-  camara: 'Camara',
+  camara: 'Câmara',
   junta: 'Junta',
-  associacao: 'Associacao',
+  associacao: 'Associação',
   clube_motard: 'Clube motard',
   empresa: 'Empresa',
   privado: 'Privado',
@@ -183,8 +183,8 @@ export const TIPO_CONTACTO: Record<TipoContacto, string> = {
 
 export const DISPONIBILIDADE_TECNICO: Record<DisponibilidadeTecnico, string> = {
   por_confirmar: 'Por confirmar',
-  sim: 'Disponivel',
-  nao: 'Indisponivel',
+  sim: 'Disponível',
+  nao: 'Indisponível',
 };
 
 export const ESTADO_PAGAMENTO: Record<EstadoPagamento, string> = {

@@ -8,9 +8,9 @@ import { TAGS_CIFRA } from '@/lib/tipos';
 import type { PreferenciasCifra } from '@/lib/consultas';
 
 // Cifra de exemplo, so para a pre-visualizacao das opcoes.
-const EXEMPLO = `Refrao
+const EXEMPLO = `Refrão
 G        D/F#     Em       C
-A minha casa fica ali ao pe do rio
+A minha casa fica ali ao pé do rio
 G        D        C
 E o vento traz cheiro a mar`;
 
@@ -41,8 +41,8 @@ export default function FormularioPreferencias({ preferencias }: { preferencias:
           ))}
         </datalist>
         <span style={{ fontSize: 12, color: 'var(--texto-fraco)', lineHeight: 1.5 }}>
-          No modo palco, cada musica abre logo na versao da cifra com esta etiqueta (por exemplo "BAIXO").
-          Se essa versao nao existir, abre na versao por defeito.
+          No modo palco, cada música abre logo na versão da cifra com esta etiqueta (por exemplo "BAIXO").
+          Se essa versão não existir, abre na versão por defeito.
         </span>
       </label>
 
@@ -54,7 +54,7 @@ export default function FormularioPreferencias({ preferencias }: { preferencias:
           onChange={(e) => setEsconderAcordes(e.target.checked)}
           style={{ width: 20, height: 20, accentColor: 'var(--acento)' }}
         />
-        <span style={{ fontSize: 15 }}>Esconder acordes (ver so a letra)</span>
+        <span style={{ fontSize: 15 }}>Esconder acordes (ver só a letra)</span>
       </label>
 
       <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 'var(--toque)' }}>
@@ -65,7 +65,7 @@ export default function FormularioPreferencias({ preferencias }: { preferencias:
           onChange={(e) => setSoTonica(e.target.checked)}
           style={{ width: 20, height: 20, accentColor: 'var(--acento)' }}
         />
-        <span style={{ fontSize: 15 }}>Ver so a tonica (nota do baixo)</span>
+        <span style={{ fontSize: 15 }}>Ver só a tónica (nota do baixo)</span>
       </label>
 
       <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -86,16 +86,16 @@ export default function FormularioPreferencias({ preferencias }: { preferencias:
 
       {/* Pre-visualizacao com as opcoes atuais */}
       <div>
-        <span style={{ fontSize: 12, color: 'var(--texto-suave)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Pre-visualizacao</span>
+        <span style={{ fontSize: 12, color: 'var(--texto-suave)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Pré-visualização</span>
         <div className="cartao" style={{ marginTop: 6, overflowX: 'auto' }}>
           <CifraFormatada conteudo={EXEMPLO} tamanho={tamanho} esconderAcordes={esconderAcordes} soTonica={soTonica} />
         </div>
       </div>
 
-      {estado?.ok && <p style={{ fontSize: 13, color: 'var(--estado-confirmado)' }}>Preferencias guardadas.</p>}
+      {estado?.ok && <p style={{ fontSize: 13, color: 'var(--estado-confirmado)' }}>Preferências guardadas.</p>}
       {estado?.erro && <p style={{ fontSize: 13, color: 'var(--acento-forte)', lineHeight: 1.5 }}>{estado.erro}</p>}
 
-      <button type="submit" className="botao">Guardar preferencias</button>
+      <button type="submit" className="botao">Guardar preferências</button>
     </form>
   );
 }

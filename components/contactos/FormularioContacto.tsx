@@ -8,11 +8,11 @@ export default function FormularioContacto({ acao, contacto }: { acao: Acao; con
   return (
     <form action={acao} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <Campo etiqueta="Nome" obrigatorio>
-        <input name="nome" required className="campo" defaultValue={contacto?.nome ?? ''} placeholder="Nome do responsavel" />
+        <input name="nome" required className="campo" defaultValue={contacto?.nome ?? ''} placeholder="Nome do responsável" />
       </Campo>
 
       <Campo etiqueta="Entidade">
-        <input name="entidade" className="campo" defaultValue={contacto?.entidade ?? ''} placeholder="Camara de Leiria, Moto Clube..." />
+        <input name="entidade" className="campo" defaultValue={contacto?.entidade ?? ''} placeholder="Câmara de Leiria, Moto Clube..." />
       </Campo>
 
       <Campo etiqueta="Tipo">
@@ -41,7 +41,7 @@ export default function FormularioContacto({ acao, contacto }: { acao: Acao; con
         <textarea name="notas" className="campo" rows={3} style={{ paddingTop: 12, height: 'auto', resize: 'vertical' }} defaultValue={contacto?.notas ?? ''} />
       </Campo>
 
-      <button type="submit" className="botao">{contacto ? 'Guardar alteracoes' : 'Criar contacto'}</button>
+      <button type="submit" className="botao">{contacto ? 'Guardar alterações' : 'Criar contacto'}</button>
     </form>
   );
 }

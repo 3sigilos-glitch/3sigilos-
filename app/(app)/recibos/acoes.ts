@@ -43,7 +43,7 @@ function lerFormulario(formData: FormData) {
 export async function criarRecibo(formData: FormData) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('recibos').insert(lerFormulario(formData));
-  if (error) throw new Error(`Nao foi possivel criar o recibo: ${error.message}`);
+  if (error) throw new Error(`Não foi possível criar o recibo: ${error.message}`);
   revalidatePath('/recibos');
   redirect('/recibos');
 }
@@ -51,7 +51,7 @@ export async function criarRecibo(formData: FormData) {
 export async function atualizarRecibo(id: string, formData: FormData) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('recibos').update(lerFormulario(formData)).eq('id', id);
-  if (error) throw new Error(`Nao foi possivel guardar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível guardar: ${error.message}`);
   revalidatePath('/recibos');
   redirect('/recibos');
 }
@@ -60,14 +60,14 @@ export async function atualizarRecibo(id: string, formData: FormData) {
 export async function alternarPassado(id: string, novoEstado: boolean) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('recibos').update({ passado: novoEstado }).eq('id', id);
-  if (error) throw new Error(`Nao foi possivel atualizar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível atualizar: ${error.message}`);
   revalidatePath('/recibos');
 }
 
 export async function apagarRecibo(id: string) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('recibos').delete().eq('id', id);
-  if (error) throw new Error(`Nao foi possivel apagar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível apagar: ${error.message}`);
   revalidatePath('/recibos');
   redirect('/recibos');
 }

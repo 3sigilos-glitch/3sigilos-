@@ -14,10 +14,10 @@ const LINKS = [
   { href: '/disponibilidade', etiqueta: 'Disponibilidade' },
   { href: '/setlists', etiqueta: 'Setlists' },
   { href: '/recibos', etiqueta: 'Recibos' },
-  { href: '/repertorio', etiqueta: 'Repertorio' },
+  { href: '/repertorio', etiqueta: 'Repertório' },
   { href: '/contactos', etiqueta: 'Contactos' },
   { href: '/equipa', etiqueta: 'Equipa' },
-  { href: '/automacoes', etiqueta: 'Automacoes' },
+  { href: '/automacoes', etiqueta: 'Automações' },
   { href: '/preferencias', etiqueta: 'As minhas cifras' },
 ];
 
@@ -25,7 +25,7 @@ export default function MenuRapido({ email, ehAdmin }: { email?: string; ehAdmin
   const [aberto, setAberto] = useState(false);
   const caminho = usePathname();
 
-  const items = ehAdmin ? [...LINKS, { href: '/definicoes', etiqueta: 'Definicoes' }] : LINKS;
+  const items = ehAdmin ? [...LINKS, { href: '/definicoes', etiqueta: 'Definições' }] : LINKS;
 
   // Fecha com Escape.
   useEffect(() => {
@@ -123,7 +123,14 @@ export default function MenuRapido({ email, ehAdmin }: { email?: string; ehAdmin
               );
             })}
 
-            <form action="/auth/sair" method="post">
+            <form
+              action="/auth/sair"
+              method="post"
+              onSubmit={() => {
+                // Quem sai nao deixa as cifras guardadas neste aparelho.
+                caches?.delete('nasa-palco-v1').catch(() => {});
+              }}
+            >
               <button
                 type="submit"
                 style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 8, minHeight: 46, padding: '0 14px', fontSize: 15, background: 'transparent', border: 'none', color: 'var(--texto-suave)' }}
@@ -132,7 +139,7 @@ export default function MenuRapido({ email, ehAdmin }: { email?: string; ehAdmin
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                   <path d="M16 17l5-5-5-5M21 12H9" />
                 </svg>
-                Terminar sessao
+                Terminar sessão
               </button>
             </form>
           </div>

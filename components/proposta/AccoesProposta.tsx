@@ -28,7 +28,7 @@ export default function AccoesProposta({
       setCopiado(true);
       setTimeout(() => setCopiado(false), 2000);
     } catch {
-      setMensagem({ tipo: 'erro', texto: 'Nao foi possivel copiar automaticamente. Seleciona e copia a mao.' });
+      setMensagem({ tipo: 'erro', texto: 'Não foi possível copiar automaticamente. Seleciona e copia à mão.' });
     }
   }
 

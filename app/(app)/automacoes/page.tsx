@@ -16,23 +16,23 @@ export default async function PaginaAutomacoes() {
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
       <BotaoVoltar href="/painel" />
-      <h1 style={{ fontSize: 30 }}>Automacoes</h1>
+      <h1 style={{ fontSize: 30 }}>Automações</h1>
 
       {/* Follow-up de propostas */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 className="rotulo-seccao">
-          Follow-up (propostas paradas ha mais de {followups.dias} dias)
+          Follow-up (propostas paradas há mais de {followups.dias} dias)
         </h2>
         {followups.itens.length === 0 ? (
-          <p style={{ color: 'var(--texto-suave)', fontSize: 14 }}>Nenhuma proposta a precisar de reforco.</p>
+          <p style={{ color: 'var(--texto-suave)', fontSize: 14 }}>Nenhuma proposta a precisar de reforço.</p>
         ) : (
           followups.itens.map(({ evento, diasParado, texto }) => (
             <div key={evento.id} className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
                 <Link href={`/eventos/${evento.id}`} style={{ fontSize: 16, fontWeight: 700 }}>{evento.evento}</Link>
-                <span style={{ fontSize: 12, color: 'var(--estado-orcamentado)', background: 'var(--superficie-2)', border: '1px solid var(--linha)', borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap' }}>parada ha {diasParado} dias</span>
+                <span style={{ fontSize: 12, color: 'var(--estado-orcamentado)', background: 'var(--superficie-2)', border: '1px solid var(--linha)', borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap' }}>parada há {diasParado} dias</span>
               </div>
-              <CopiarBloco texto={texto} etiqueta="Copiar reforco" />
+              <CopiarBloco texto={texto} etiqueta="Copiar reforço" />
             </div>
           ))
         )}
@@ -41,7 +41,7 @@ export default async function PaginaAutomacoes() {
       {/* Lembretes pre-concerto */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 className="rotulo-seccao">
-          Lembretes pre-concerto (proximos {lembretes.dias} dias)
+          Lembretes pré-concerto (próximos {lembretes.dias} dias)
         </h2>
         {lembretes.itens.length === 0 ? (
           <p style={{ color: 'var(--texto-suave)', fontSize: 14 }}>Sem concertos confirmados a chegar nesta janela.</p>
@@ -70,14 +70,14 @@ export default async function PaginaAutomacoes() {
         </div>
 
         <div className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <strong style={{ fontSize: 16 }}>Este mes</strong>
+          <strong style={{ fontSize: 16 }}>Este mês</strong>
           <CopiarBloco texto={briefingMes.texto} etiqueta="Copiar para WhatsApp" />
           <BotaoBriefingEmail periodo="mes" />
         </div>
       </div>
 
       <p style={{ fontSize: 12, color: 'var(--texto-fraco)', lineHeight: 1.6 }}>
-        Para envios automaticos agendados (sem ser a mao), liga o Vercel Cron a rota
+        Para envios automáticos agendados (sem ser à mão), liga o Vercel Cron à rota
         /api/cron/lembretes, conforme o README.
       </p>
     </section>

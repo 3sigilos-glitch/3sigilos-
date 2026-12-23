@@ -45,7 +45,7 @@ export default function FormularioRecibo({ acao, recibo, eventos, membros, event
           {membros.map((m) => (
             <option key={m.id} value={m.id}>{m.nome}</option>
           ))}
-          <option value={SEM_PAPEL}>Sem papel (nao leva recibo)</option>
+          <option value={SEM_PAPEL}>Sem papel (não leva recibo)</option>
         </select>
       </Campo>
 
@@ -56,7 +56,7 @@ export default function FormularioRecibo({ acao, recibo, eventos, membros, event
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        <Campo etiqueta="Valor (EUR)" obrigatorio={!semPapel}>
+        <Campo etiqueta="Valor (€)" obrigatorio={!semPapel}>
           <input
             type="number"
             inputMode="decimal"
@@ -85,10 +85,10 @@ export default function FormularioRecibo({ acao, recibo, eventos, membros, event
           onChange={(e) => setPassado(e.target.checked)}
           style={{ width: 20, height: 20, accentColor: 'var(--acento)' }}
         />
-        <span style={{ fontSize: 15 }}>Recibo ja passado</span>
+        <span style={{ fontSize: 15 }}>Recibo já passado</span>
       </label>
 
-      <button type="submit" className="botao">{recibo ? 'Guardar alteracoes' : 'Criar recibo'}</button>
+      <button type="submit" className="botao">{recibo ? 'Guardar alterações' : 'Criar recibo'}</button>
     </form>
   );
 }

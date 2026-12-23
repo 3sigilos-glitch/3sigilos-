@@ -9,7 +9,7 @@ const DECADAS = ['60', '70', '80', '90', '2000'];
 export default function FormularioMusica({ acao, musica }: { acao: Acao; musica?: Repertorio }) {
   return (
     <form action={acao} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <Campo etiqueta="Musica" obrigatorio>
+      <Campo etiqueta="Música" obrigatorio>
         <input name="musica" required className="campo" defaultValue={musica?.musica ?? ''} />
       </Campo>
 
@@ -18,13 +18,13 @@ export default function FormularioMusica({ acao, musica }: { acao: Acao; musica?
       </Campo>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-        <Campo etiqueta="Decada">
+        <Campo etiqueta="Década">
           <select name="decada" className="campo" defaultValue={musica?.decada ?? ''}>
             <option value="">--</option>
             {DECADAS.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
         </Campo>
-        <Campo etiqueta="Duracao">
+        <Campo etiqueta="Duração">
           <input name="duracao" className="campo" defaultValue={musica?.duracao ?? ''} placeholder="3:45" />
         </Campo>
         <Campo etiqueta="Tom">
@@ -41,7 +41,7 @@ export default function FormularioMusica({ acao, musica }: { acao: Acao; musica?
         <textarea name="notas" className="campo" rows={3} style={{ paddingTop: 12, height: 'auto', resize: 'vertical' }} defaultValue={musica?.notas ?? ''} />
       </Campo>
 
-      <button type="submit" className="botao">{musica ? 'Guardar alteracoes' : 'Adicionar musica'}</button>
+      <button type="submit" className="botao">{musica ? 'Guardar alterações' : 'Adicionar música'}</button>
     </form>
   );
 }

@@ -24,7 +24,7 @@ function lerFormulario(formData: FormData) {
 export async function criarMusica(formData: FormData) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('repertorio').insert(lerFormulario(formData));
-  if (error) throw new Error(`Nao foi possivel criar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível criar: ${error.message}`);
   revalidatePath('/repertorio');
   redirect('/repertorio');
 }
@@ -32,7 +32,7 @@ export async function criarMusica(formData: FormData) {
 export async function atualizarMusica(id: string, formData: FormData) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('repertorio').update(lerFormulario(formData)).eq('id', id);
-  if (error) throw new Error(`Nao foi possivel guardar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível guardar: ${error.message}`);
   revalidatePath('/repertorio');
   redirect('/repertorio');
 }
@@ -40,7 +40,7 @@ export async function atualizarMusica(id: string, formData: FormData) {
 export async function apagarMusica(id: string) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('repertorio').delete().eq('id', id);
-  if (error) throw new Error(`Nao foi possivel apagar: ${error.message}`);
+  if (error) throw new Error(`Não foi possível apagar: ${error.message}`);
   revalidatePath('/repertorio');
   redirect('/repertorio');
 }

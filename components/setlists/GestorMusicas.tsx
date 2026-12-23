@@ -77,9 +77,9 @@ export default function GestorMusicas({ setlistId, itens, cifrasPorMusica, music
       <AdicionarMusica setlistId={setlistId} musicas={musicasDisponiveis} />
 
       {ordem.length === 0 ? (
-        <p style={{ color: 'var(--texto-suave)', fontSize: 14 }}>Setlist vazia. Adiciona musicas do repertorio acima.</p>
+        <p style={{ color: 'var(--texto-suave)', fontSize: 14 }}>Setlist vazia. Adiciona músicas do repertório acima.</p>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }} onPointerMove={aoMover} onPointerUp={aoLargar} onPointerCancel={aoLargar}>
+        <div style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid var(--linha)' }} onPointerMove={aoMover} onPointerUp={aoLargar} onPointerCancel={aoLargar}>
           {ordem.map((item, index) => {
             const cifras = item.musica ? cifrasPorMusica[item.musica.id] ?? [] : [];
             const aberto = expandido === item.id;
@@ -87,13 +87,13 @@ export default function GestorMusicas({ setlistId, itens, cifrasPorMusica, music
               <div
                 key={item.id}
                 ref={(el) => { refs.current[index] = el; }}
-                className="cartao"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 8,
-                  padding: 12,
-                  opacity: aArrastar === index ? 0.6 : 1,
+                  padding: '10px 0',
+                  borderBottom: '1px solid',
+                  background: aArrastar === index ? 'var(--superficie-2)' : 'transparent',
                   borderColor: aArrastar === index ? 'var(--acento)' : 'var(--linha)',
                   touchAction: aArrastar !== null ? 'none' : 'auto',
                 }}
@@ -106,18 +106,18 @@ export default function GestorMusicas({ setlistId, itens, cifrasPorMusica, music
                     onPointerDown={(e) => aoAgarrar(e, index)}
                     style={{ background: 'transparent', border: 'none', color: 'var(--texto-fraco)', cursor: 'grab', padding: 6, touchAction: 'none' }}
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01" /></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01" /></svg>
                   </button>
 
                   <span style={{ color: 'var(--texto-fraco)', fontSize: 12, width: 20, textAlign: 'right' }}>{index + 1}</span>
 
                   <button type="button" onClick={() => setExpandido(aberto ? null : item.id)} style={{ flex: 1, textAlign: 'left', background: 'transparent', border: 'none', color: 'var(--texto)', padding: 0 }}>
                     <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <strong style={{ fontSize: 15 }}>{item.musica?.musica ?? 'Musica removida'}</strong>
-                      <span style={{ fontSize: 12, color: 'var(--texto-suave)' }}>
-                        {item.musica?.artista_original ?? ''}
-                        {item.nota_rapida ? `  |  ${item.nota_rapida}` : ''}
+                      <strong style={{ fontSize: 16, fontWeight: 600 }}>{item.musica?.musica ?? 'Música removida'}</strong>
+                      <span style={{ fontSize: 13, color: 'var(--texto-suave)' }}>
+                        {[item.musica?.artista_original, item.musica?.tom, item.musica?.duracao].filter(Boolean).join(', ')}
                       </span>
+                      {item.nota_rapida && <span style={{ fontSize: 13, color: 'var(--acento-forte)' }}>{item.nota_rapida}</span>}
                     </span>
                   </button>
 
@@ -140,7 +140,7 @@ export default function GestorMusicas({ setlistId, itens, cifrasPorMusica, music
                 {aberto && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid var(--linha)', paddingTop: 10 }}>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                      <span style={{ fontSize: 12, color: 'var(--texto-suave)' }}>Versao da cifra</span>
+                      <span style={{ fontSize: 12, color: 'var(--texto-suave)' }}>Versão da cifra</span>
                       <select
                         className="campo"
                         defaultValue={item.cifra_id ?? ''}
@@ -153,7 +153,7 @@ export default function GestorMusicas({ setlistId, itens, cifrasPorMusica, music
                       </select>
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                      <span style={{ fontSize: 12, color: 'var(--texto-suave)' }}>Nota rapida</span>
+                      <span style={{ fontSize: 12, color: 'var(--texto-suave)' }}>Nota rápida</span>
                       <input
                         className="campo"
                         defaultValue={item.nota_rapida ?? ''}
@@ -161,7 +161,7 @@ export default function GestorMusicas({ setlistId, itens, cifrasPorMusica, music
                         onBlur={(e) => iniciar(() => atualizarItem(setlistId, item.id, { nota_rapida: e.target.value }))}
                       />
                     </label>
-                    <button type="button" className="botao botao-secundario" style={{ width: 'auto', color: 'var(--estado-recusado)', borderColor: 'var(--estado-recusado)' }} onClick={() => iniciar(async () => { await removerItem(setlistId, item.id); mostrarToast('ok', 'Musica removida da setlist'); })}>
+                    <button type="button" className="botao botao-secundario" style={{ width: 'auto', color: 'var(--estado-recusado)', borderColor: 'var(--estado-recusado)' }} onClick={() => iniciar(async () => { await removerItem(setlistId, item.id); mostrarToast('ok', 'Música removida da setlist'); })}>
                       Remover da setlist
                     </button>
                   </div>
@@ -181,7 +181,7 @@ const setaEstilo: React.CSSProperties = {
   color: 'var(--texto-suave)',
   fontSize: 11,
   lineHeight: 1,
-  padding: '4px 6px',
+  padding: '7px 9px',
   cursor: 'pointer',
 };
 
@@ -191,7 +191,7 @@ function AdicionarMusica({ setlistId, musicas }: { setlistId: string; musicas: {
   return (
     <div style={{ display: 'flex', gap: 8 }}>
       <select className="campo" style={{ flex: 1 }} value={escolhida} onChange={(e) => setEscolhida(e.target.value)}>
-        <option value="">Adicionar musica...</option>
+        <option value="">Adicionar música...</option>
         {musicas.map((m) => (
           <option key={m.id} value={m.id}>{m.musica}{m.artista_original ? ` (${m.artista_original})` : ''}</option>
         ))}
@@ -201,7 +201,7 @@ function AdicionarMusica({ setlistId, musicas }: { setlistId: string; musicas: {
         className="botao"
         style={{ width: 'auto' }}
         disabled={!escolhida}
-        onClick={() => { if (escolhida) { iniciar(async () => { await adicionarMusica(setlistId, escolhida); mostrarToast('ok', 'Musica adicionada'); }); setEscolhida(''); } }}
+        onClick={() => { if (escolhida) { iniciar(async () => { await adicionarMusica(setlistId, escolhida); mostrarToast('ok', 'Música adicionada'); }); setEscolhida(''); } }}
       >
         Adicionar
       </button>

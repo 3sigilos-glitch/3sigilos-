@@ -22,7 +22,7 @@ export default async function PaginaEditarRecibo({ params }: { params: Promise<{
       <h1 style={{ fontSize: 30 }}>{ehLembrete ? 'Passar recibo' : 'Editar recibo'}</h1>
       {ehLembrete && (
         <p style={{ color: 'var(--texto-suave)', fontSize: 14, lineHeight: 1.6, marginTop: -8 }}>
-          Indica quem passou o recibo, o valor e a data, e marca <strong style={{ color: 'var(--texto)' }}>Recibo ja passado</strong>.
+          Indica quem passou o recibo, o valor e a data, e marca <strong style={{ color: 'var(--texto)' }}>Recibo já passado</strong>.
         </p>
       )}
       <FormularioRecibo acao={guardar} recibo={recibo} eventos={opcoes.eventos} membros={opcoes.membros} />

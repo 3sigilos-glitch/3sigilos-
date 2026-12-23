@@ -1,11 +1,12 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import AvisoCalendarioPainel from '@/components/eventos/AvisoCalendarioPainel';
+import Bilhete from '@/components/eventos/Bilhete';
 import CartaoEvento from '@/components/eventos/CartaoEvento';
 import Dica from '@/components/Dica';
 import { carregarPainel } from '@/lib/consultas';
 import { obterSessao } from '@/lib/sessao';
-import { euros, mesAno, dataExtenso, hora, textoDias } from '@/lib/formatar';
+import { euros } from '@/lib/formatar';
 import { ESTADO_EVENTO, type EstadoEvento } from '@/lib/tipos';
 
 // Painel: visao rapida do estado da banda. Tudo tocavel para abrir o detalhe.
@@ -20,17 +21,14 @@ export default async function PaginaPainel() {
   const restantes = dados.proximos.slice(1);
 
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <div>
-        <p className="carimbo" style={{ fontSize: 13, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-          {mesAno(agora)}
-        </p>
-        <h1 className="t-titulo" style={{ fontSize: 34, marginTop: 4 }}>Painel</h1>
-      </div>
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
+      <h1 className="so-leitor">Painel</h1>
+
+      {proximo && <Bilhete evento={proximo} />}
 
       <Dica id="painel">
-        Este e o ponto de partida: proximo concerto, agenda, propostas e contas num relance. Navega pela barra de
-        baixo (Painel, Agenda, Setlists, Recibos). Cada cartao abre com um toque.
+        Este é o ponto de partida: próximo concerto, agenda, propostas e contas num relance. Navega pela barra de
+        baixo (Painel, Agenda, Setlists, Recibos). Cada cartão abre com um toque.
       </Dica>
 
       {/* Primeiros passos: so aparece enquanto a app estiver vazia (sem eventos). */}
@@ -38,125 +36,66 @@ export default async function PaginaPainel() {
         <div className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 14, background: 'linear-gradient(135deg, var(--superficie-quente), var(--superficie) 70%)', borderColor: 'var(--linha-quente)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span className="rotulo-seccao">Primeiros passos</span>
-            <span style={{ fontSize: 13, color: 'var(--texto-suave)', lineHeight: 1.5 }}>Poe a app a andar em tres passos. Podes fazer por qualquer ordem.</span>
+            <span style={{ fontSize: 13, color: 'var(--texto-suave)', lineHeight: 1.5 }}>Põe a app a andar em três passos. Podes fazer por qualquer ordem.</span>
           </div>
           <PassoInicial numero={1} href="/eventos/novo" titulo="Marcar o primeiro evento" texto="Data, local, contratante e valor." />
-          <PassoInicial numero={2} href="/equipa" titulo="Adicionar a equipa" texto="Os musicos e os tecnicos de som." />
-          <PassoInicial numero={3} href="/repertorio" titulo="Meter o repertorio" texto="As musicas e as cifras para o palco." />
+          <PassoInicial numero={2} href="/equipa" titulo="Adicionar a equipa" texto="Os músicos e os técnicos de som." />
+          <PassoInicial numero={3} href="/repertorio" titulo="Meter o repertório" texto="As músicas e as cifras para o palco." />
         </div>
       )}
 
-      {/* Proximo concerto em destaque */}
-      {proximo && (
-        <Link href={`/eventos/${proximo.id}`} className="cartao-heroi">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="carimbo" style={{ letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--texto-suave)' }}>
-              Proximo concerto
-            </span>
-            {textoDias(proximo.data) && (
-              <span
-                className="titulo"
-                style={{ fontSize: 13, letterSpacing: '0.04em', color: 'var(--acento-forte)', background: 'var(--acento-suave)', borderRadius: 999, padding: '4px 10px' }}
-              >
-                {textoDias(proximo.data)}
-              </span>
-            )}
-          </div>
-          <div>
-            <h2 style={{ fontSize: 25, lineHeight: 1.05 }}>{proximo.evento}</h2>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 8, color: 'var(--texto-suave)', fontSize: 13 }}>
-              <span>{dataExtenso(proximo.data)}{hora(proximo.data) ? `, ${hora(proximo.data)}` : ''}</span>
-              {proximo.local && <span>{proximo.local}</span>}
-            </div>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderTop: '1px solid var(--linha)', paddingTop: 12 }}>
-            {proximo.referencia
-              ? <span className="carimbo carimbo--caixa">{proximo.referencia}</span>
-              : <span />}
-            <strong className="titulo numero" style={{ fontSize: 24 }}>{euros(proximo.valor_total)}</strong>
-          </div>
-        </Link>
-      )}
-
-      {/* Calendario Google: carrega a parte e nunca atrasa nem deita o painel abaixo. */}
-      <Suspense fallback={null}>
-        <AvisoCalendarioPainel />
-      </Suspense>
-
-      {/* Indicadores */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        <Indicador rotulo="Concertos do mes" valor={String(dados.indicadores.concertosDoMes)} href="/eventos" />
-        <Indicador rotulo="Faturacao prevista" valor={euros(dados.indicadores.faturacaoPrevista)} href="/eventos?estado=confirmado" destaque />
-        <Indicador rotulo="Propostas em aberto" valor={String(dados.indicadores.propostasEmAberto)} href="/eventos?estado=orcamentado" />
-        <Indicador rotulo="Recibos por passar" valor={String(dados.recibosPorPassar)} href="/recibos" />
-      </div>
-
-      {/* Pipeline por estado */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <h2 className="rotulo-seccao">Pipeline</h2>
-          <span style={{ fontSize: 12, color: 'var(--texto-fraco)' }}>Quantos eventos em cada fase, do orcamento ao concerto. Toca para filtrar a agenda.</span>
-        </div>
-        {totalPipeline > 0 && (
-          <div className="barra-pipeline">
-            {estados.map((estado) => {
-              const n = dados.pipeline[estado] ?? 0;
-              if (n === 0) return null;
-              return <span key={estado} style={{ flex: n, background: ESTADO_EVENTO[estado].corVar }} />;
-            })}
-          </div>
+      {/* O que precisa de alguem. O calendario carrega a parte e nunca atrasa nem
+          deita o painel abaixo. */}
+      <div className="linhas" style={{ borderTop: 'none', gap: 0 }}>
+        <Suspense fallback={null}>
+          <AvisoCalendarioPainel />
+        </Suspense>
+        {dados.recibosPorPassar > 0 && (
+          <LinhaTratar href="/recibos" n={dados.recibosPorPassar} texto={dados.recibosPorPassar === 1 ? 'recibo por passar' : 'recibos por passar'} />
         )}
-        <div className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 0, overflow: 'hidden' }}>
-          {estados.map((estado) => (
-            <Link
-              key={estado}
-              href={estado === 'realizado' ? '/eventos?estado=realizado&vista=arquivo' : `/eventos?estado=${estado}`}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 16px', borderBottom: '1px solid var(--linha)' }}
-            >
-              <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ width: 8, height: 8, borderRadius: 999, background: ESTADO_EVENTO[estado].corVar }} />
-                <span style={{ fontSize: 15 }}>{ESTADO_EVENTO[estado].rotulo}</span>
-              </span>
-              <strong className="titulo numero" style={{ fontSize: 18 }}>{dados.pipeline[estado] ?? 0}</strong>
-            </Link>
-          ))}
-        </div>
+        {dados.indicadores.propostasEmAberto > 0 && (
+          <LinhaTratar href="/eventos?estado=orcamentado" n={dados.indicadores.propostasEmAberto} texto={dados.indicadores.propostasEmAberto === 1 ? 'proposta à espera de resposta' : 'propostas à espera de resposta'} />
+        )}
       </div>
 
       {/* Proximos concertos (a seguir ao destaque) */}
       {restantes.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 className="rotulo-seccao">Proximos concertos</h2>
-            <Link href="/eventos" style={{ fontSize: 13, color: 'var(--acento)' }}>Ver todos</Link>
+        <div>
+          <div className="mes-titulo">
+            <h2 className="rotulo-seccao">A seguir</h2>
+            <Link href="/eventos" style={{ fontSize: 14, color: 'var(--acento-forte)' }}>Ver a agenda</Link>
           </div>
-          {restantes.map((ev) => <CartaoEvento key={ev.id} evento={ev} />)}
+          <div className="datas">
+            {restantes.map((ev) => <CartaoEvento key={ev.id} evento={ev} mostrarMes />)}
+          </div>
         </div>
       )}
 
       {!proximo && totalPipeline > 0 && (
         <div className="cartao" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-          <p style={{ color: 'var(--texto-suave)' }}>Nada agendado para os proximos dias.</p>
+          <p style={{ color: 'var(--texto-suave)' }}>Nada agendado para os próximos dias.</p>
           <Link href="/eventos/novo" className="botao" style={{ width: 'auto' }}>Marcar evento</Link>
         </div>
       )}
+
+      {totalPipeline > 0 && <AnoEmPalco {...dados.ano} mesAtual={new Date(agora).getUTCMonth()} />}
 
       {/* Atalhos para o resto (fora da barra inferior) */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 className="rotulo-seccao">Mais</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
-          <Atalho href="/repertorio" etiqueta="Repertorio" icone={<IconeNota />} />
+          <Atalho href="/repertorio" etiqueta="Repertório" icone={<IconeNota />} />
           <Atalho href="/contactos" etiqueta="Contactos" icone={<IconePessoa />} />
           <Atalho href="/equipa" etiqueta="Equipa" icone={<IconePessoas />} />
-          <Atalho href="/automacoes" etiqueta="Automacoes" icone={<IconeRaio />} />
+          <Atalho href="/automacoes" etiqueta="Automações" icone={<IconeRaio />} />
           <Atalho href="/guia" etiqueta="Guia da app" icone={<IconeGuia />} />
-          {sessao.ehAdmin && <Atalho href="/definicoes" etiqueta="Definicoes" icone={<IconeRoda />} />}
+          {sessao.ehAdmin && <Atalho href="/definicoes" etiqueta="Definições" icone={<IconeRoda />} />}
         </div>
       </div>
 
       {!sessao.ehAdmin && (
         <p style={{ fontSize: 12, color: 'var(--texto-fraco)', textAlign: 'center' }}>
-          Sessao de membro: podes criar e editar, mas nao apagar nem alterar a configuracao.
+          Sessão de membro: podes criar e editar, mas não apagar nem alterar a configuração.
         </p>
       )}
     </section>
@@ -226,22 +165,47 @@ function IconeRoda() {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="3" /><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L16.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L4.1 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5a7 7 0 0 0 .1-1z" /></svg>;
 }
 
-function Indicador({ rotulo, valor, href, destaque }: { rotulo: string; valor: string; href: string; destaque?: boolean }) {
+// Uma linha do que ha para tratar: quantidade em grande e para onde ir.
+function LinhaTratar({ href, n, texto }: { href: string; n: number; texto: string }) {
   return (
-    <Link
-      href={href}
-      className="cartao"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 6,
-        minHeight: 92,
-        justifyContent: 'center',
-        ...(destaque ? { background: 'linear-gradient(135deg, var(--superficie-quente), var(--superficie) 70%)', borderColor: 'var(--linha-quente)' } : {}),
-      }}
-    >
-      <span style={{ fontSize: 12, color: 'var(--texto-suave)', textTransform: 'uppercase', letterSpacing: '0.04em', lineHeight: 1.3 }}>{rotulo}</span>
-      <strong className="titulo numero" style={{ fontSize: 26, color: destaque ? 'var(--acento-forte)' : 'var(--texto)' }}>{valor}</strong>
+    <Link href={href} className="linha">
+      <span style={{ display: 'flex', alignItems: 'baseline', gap: 10, fontSize: 15 }}>
+        <strong className="titulo numero" style={{ fontSize: 22, minWidth: 22 }}>{n}</strong>
+        {texto}
+      </span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--texto-fraco)" strokeWidth="2" aria-hidden><path d="M9 18l6-6-6-6" /></svg>
     </Link>
+  );
+}
+
+const LETRAS_MES = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+// Concertos por mes no ano corrente (realizados e confirmados).
+function AnoEmPalco({ ano, porMes, concertos, valor, mesAtual }: { ano: number; porMes: number[]; concertos: number; valor: number; mesAtual: number }) {
+  const maximo = Math.max(1, ...porMes);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div>
+        <h2 className="rotulo-seccao">{ano} em palco</h2>
+        <p style={{ fontSize: 14, color: 'var(--texto-suave)', marginTop: 4 }}>
+          {concertos} {concertos === 1 ? 'concerto' : 'concertos'}, {euros(valor)}
+        </p>
+      </div>
+      <div className="ano-barras">
+        {porMes.map((n, i) => (
+          <Link
+            key={i}
+            href={`/eventos?mes=${ano}-${String(i + 1).padStart(2, '0')}`}
+            className={`ano-mes ${n ? 'ano-mes--com' : ''} ${i === mesAtual ? 'ano-mes--agora' : ''}`}
+            aria-label={`${NOMES_MES[i]}: ${n} ${n === 1 ? 'concerto' : 'concertos'}`}
+          >
+            {n > 0 && <span className="numero">{n}</span>}
+            <span className="ano-barra" style={{ height: `${(n / maximo) * 52}px` }} />
+            <span>{LETRAS_MES[i]}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }

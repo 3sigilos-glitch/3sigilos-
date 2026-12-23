@@ -19,17 +19,17 @@ export async function restaurarBackup(formData: FormData): Promise<string> {
 
   const ficheiro = formData.get('ficheiro');
   if (!(ficheiro instanceof File) || ficheiro.size === 0) {
-    throw new Error('Escolhe um ficheiro de copia de seguranca (.json).');
+    throw new Error('Escolhe um ficheiro de cópia de segurança (.json).');
   }
 
   let backup: Backup;
   try {
     backup = JSON.parse(await ficheiro.text());
   } catch {
-    throw new Error('O ficheiro nao e um JSON valido.');
+    throw new Error('O ficheiro não é um JSON válido.');
   }
   if (!backup?.dados || typeof backup.dados !== 'object') {
-    throw new Error('O ficheiro nao parece uma copia de seguranca desta aplicacao.');
+    throw new Error('O ficheiro não parece uma cópia de segurança desta aplicação.');
   }
 
   const resultados = await importarTudo(backup);
@@ -42,7 +42,7 @@ export async function restaurarBackup(formData: FormData): Promise<string> {
   revalidatePath('/definicoes');
   const total = resultados.reduce((s, r) => s + r.registos, 0);
   const porTabela = resultados.filter((r) => r.registos > 0).map((r) => `${r.tabela} (${r.registos})`).join(', ');
-  return `Restauro concluido: ${total} registos. ${porTabela}`;
+  return `Restauro concluído: ${total} registos. ${porTabela}`;
 }
 
 export async function guardarDefinicoes(formData: FormData) {
@@ -70,7 +70,7 @@ export async function guardarDefinicoes(formData: FormData) {
   };
 
   const { error } = await supabase.from('definicoes').update(registo).eq('id', 1);
-  if (error) throw new Error(`Nao foi possivel guardar as definicoes: ${error.message}`);
+  if (error) throw new Error(`Não foi possível guardar as definições: ${error.message}`);
   revalidatePath('/definicoes');
 }
 
@@ -85,7 +85,7 @@ function lerEscalao(formData: FormData) {
 export async function criarEscalao(formData: FormData) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('escaloes').insert(lerEscalao(formData));
-  if (error) throw new Error(`Nao foi possivel criar o escalao: ${error.message}`);
+  if (error) throw new Error(`Não foi possível criar o escalão: ${error.message}`);
   revalidatePath('/definicoes');
   redirect('/definicoes');
 }
@@ -93,7 +93,7 @@ export async function criarEscalao(formData: FormData) {
 export async function atualizarEscalao(id: string, formData: FormData) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('escaloes').update(lerEscalao(formData)).eq('id', id);
-  if (error) throw new Error(`Nao foi possivel guardar o escalao: ${error.message}`);
+  if (error) throw new Error(`Não foi possível guardar o escalão: ${error.message}`);
   revalidatePath('/definicoes');
   redirect('/definicoes');
 }
@@ -101,7 +101,7 @@ export async function atualizarEscalao(id: string, formData: FormData) {
 export async function apagarEscalao(id: string) {
   const supabase = await criarClienteServidor();
   const { error } = await supabase.from('escaloes').delete().eq('id', id);
-  if (error) throw new Error(`Nao foi possivel apagar o escalao: ${error.message}`);
+  if (error) throw new Error(`Não foi possível apagar o escalão: ${error.message}`);
   revalidatePath('/definicoes');
   redirect('/definicoes');
 }
@@ -129,7 +129,7 @@ const doisDigitos = (n: number | string) => String(n).padStart(2, '0');
 
 // Le uma data da folha e devolve YYYY-MM-DD (com hora, se existir), ou null.
 // Aceita: 10/05/2026, 10-05-2026, 10.05.2026, 2026-05-10, 10/05/26,
-// "sab, 10/05/2026", "10 de maio de 2026", "10 mai 2026", "maio 10, 2026", a
+// "sáb, 10/05/2026", "10 de maio de 2026", "10 mai 2026", "maio 10, 2026", a
 // hora (22:00 ou 22h30) e o numero de serie das folhas de calculo. So o ano
 // fica sem data (nao inventa um dia 1 de Janeiro errado).
 function parseDataFolha(bruto: string): string | null {
@@ -344,14 +344,14 @@ export async function importarConcertos(texto: string): Promise<string> {
   revalidatePath('/recibos');
   revalidatePath('/painel');
 
-  const partes = [`${criados} concertos criados`, `${jaExistiam} ja existiam`];
+  const partes = [`${criados} concertos criados`, `${jaExistiam} já existiam`];
   if (datasPreenchidas > 0) partes.push(`${datasPreenchidas} datas preenchidas em concertos que estavam sem data`);
   partes.push(`${recibosCriados} recibos passados criados`);
   if (naoEncontrados.size > 0) {
-    partes.push(`sem correspondencia na equipa: ${[...naoEncontrados].join(', ')} (adiciona-os em Equipa e volta a importar)`);
+    partes.push(`sem correspondência na equipa: ${[...naoEncontrados].join(', ')} (adiciona-os em Equipa e volta a importar)`);
   }
   if (semDataReconhecida > 0) {
-    partes.push(`${semDataReconhecida} linhas tinham data que nao consegui ler (ficam sem data; confirma o formato da coluna)`);
+    partes.push(`${semDataReconhecida} linhas tinham data que não consegui ler (ficam sem data; confirma o formato da coluna)`);
   }
   if (ignoradas > 0) partes.push(`${ignoradas} linhas ignoradas`);
   return partes.join('. ') + '.';

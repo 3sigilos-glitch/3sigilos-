@@ -7,15 +7,15 @@ export default function FormularioEscalao({ acao, escalao }: { acao: Acao; escal
   return (
     <form action={acao} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <Campo etiqueta="Nome" obrigatorio>
-        <input name="nome" required className="campo" defaultValue={escalao?.nome ?? ''} placeholder="Camara ou Junta" />
+        <input name="nome" required className="campo" defaultValue={escalao?.nome ?? ''} placeholder="Câmara ou Junta" />
       </Campo>
-      <Campo etiqueta="Valor base (EUR)" obrigatorio>
+      <Campo etiqueta="Valor base (€)" obrigatorio>
         <input type="number" inputMode="decimal" step="0.01" name="valor_base" required className="campo" defaultValue={escalao?.valor_base ?? ''} placeholder="0" />
       </Campo>
-      <Campo etiqueta="Condicoes">
+      <Campo etiqueta="Condições">
         <textarea name="condicoes" className="campo" rows={3} style={{ paddingTop: 12, height: 'auto', resize: 'vertical' }} defaultValue={escalao?.condicoes ?? ''} />
       </Campo>
-      <button type="submit" className="botao">{escalao ? 'Guardar alteracoes' : 'Criar escalao'}</button>
+      <button type="submit" className="botao">{escalao ? 'Guardar alterações' : 'Criar escalão'}</button>
     </form>
   );
 }

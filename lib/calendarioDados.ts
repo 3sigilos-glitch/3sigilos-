@@ -19,6 +19,7 @@ import {
   diaDoEvento,
   nomesIndisponiveis,
   planearSincronizacao,
+  normalizar,
   intervaloCurto,
   idDoCalendarioIcal,
   linkEventoGoogle,
@@ -280,8 +281,9 @@ export async function sincronizarComCalendario(cliente?: ClienteBd): Promise<Res
       const atual = eventos.find((e) => e.id === m.eventoId);
       // Cada mudanca automatica so acontece uma vez. Se ja foi feita (esta nas
       // notas) e alguem a desfez a mao, a app respeita a pessoa e nao insiste.
-      const marca = `-> ${rotulo(m.para)}, pelo calendario: "${m.titulo}"`;
-      if (atual?.notas?.includes(marca)) continue;
+      const marca = `-> ${rotulo(m.para)}, pelo calendário: "${m.titulo}"`;
+      // (Compara sem acentos: as notas antigas foram escritas sem eles.)
+      if (normalizar(atual?.notas ?? '').includes(normalizar(marca))) continue;
       const linha = `[${quando}] ${rotulo(m.de)} ${marca}`;
       const notas = [atual?.notas?.trim(), linha].filter(Boolean).join('\n');
       const { data: feito } = await bd

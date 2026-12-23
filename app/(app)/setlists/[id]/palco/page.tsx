@@ -18,7 +18,7 @@ export default async function PaginaPalco({
   if (!setlist) notFound();
 
   const musicas: MusicaPalco[] = setlist.itens.map((item) => ({
-    titulo: item.musica?.musica ?? 'Sem musica',
+    titulo: item.musica?.musica ?? 'Sem música',
     artista: item.musica?.artista_original ?? null,
     nota: item.nota_rapida,
     tom: item.cifra?.tom ?? item.musica?.tom ?? null,

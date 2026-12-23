@@ -21,8 +21,8 @@ export default async function PaginaProposta({ params }: { params: Promise<{ id:
         <h1 style={{ fontSize: 30 }}>Proposta</h1>
         <div className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <p style={{ color: 'var(--texto-suave)', lineHeight: 1.6, fontSize: 15 }}>
-            Este evento ainda nao tem proposta. Ao gerar, e atribuida uma referencia unica
-            (formato NASA, ano e numero) e fica marcada a data da proposta.
+            Este evento ainda não tem proposta. Ao gerar, é atribuída uma referência única
+            (formato NASA, ano e número) e fica marcada a data da proposta.
           </p>
           <form action={gerar}>
             <button type="submit" className="botao">Gerar proposta</button>

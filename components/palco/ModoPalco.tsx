@@ -51,7 +51,13 @@ export default function ModoPalco({
   useEffect(() => setMontado(true), []);
 
   const [indice, setIndice] = useState(Math.min(Math.max(inicio, 0), Math.max(musicas.length - 1, 0)));
-  const [semitons, setSemitons] = useState(0);
+  // Tom por musica: o que se transpos numa musica fica lembrado neste aparelho.
+  const chaveTons = `nasa-tons-${setlistId}`;
+  const [tons, setTons] = useState<Record<string, number>>({});
+  const [lista, setLista] = useState(false);
+  const [vista, setVista] = useState(false);
+  // Scroll automatico: 0 parado, 1 a 3 cada vez mais depressa.
+  const [rolar, setRolar] = useState(0);
   const [tamanho, setTamanho] = useState(preferencias?.tamanho ?? 18);
   const [esconderAcordes, setEsconderAcordes] = useState(preferencias?.esconderAcordes ?? false);
   const [soTonica, setSoTonica] = useState(preferencias?.soTonica ?? false);
@@ -104,6 +110,82 @@ export default function ModoPalco({
   }
 
   const musica = musicas[indice];
+  const semitons = musica ? tons[musica.titulo] ?? 0 : 0;
+
+  function mudarTom(delta: number) {
+    setTons((t) => {
+      const novo = { ...t, [musica.titulo]: (((semitons + delta) % 12) + 12) % 12 };
+      if (novo[musica.titulo] > 6) novo[musica.titulo] -= 12;
+      try {
+        localStorage.setItem(chaveTons, JSON.stringify(novo));
+      } catch {}
+      return novo;
+    });
+  }
+
+  // Ao abrir: le os tons guardados e a musica pedida no endereco (?i=), que sem
+  // rede pode nao ser a da pagina guardada.
+  useEffect(() => {
+    try {
+      setTons(JSON.parse(localStorage.getItem(chaveTons) ?? '{}'));
+    } catch {}
+    const i = Number(new URLSearchParams(window.location.search).get('i'));
+    if (i > 0 && i < musicas.length) setIndice(i);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Scroll automatico, a uma velocidade constante, ate ao fim da musica.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!rolar || !el) return;
+    let quadro = 0;
+    let antes = performance.now();
+    let resto = 0;
+    const passo = (agora: number) => {
+      resto += ((agora - antes) / 1000) * [0, 10, 20, 34][rolar];
+      antes = agora;
+      const px = Math.floor(resto);
+      if (px > 0) {
+        el.scrollTop += px;
+        resto -= px;
+      }
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) setRolar(0);
+      else quadro = requestAnimationFrame(passo);
+    };
+    quadro = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(quadro);
+  }, [rolar, indice]);
+
+  // Teclado e pedais Bluetooth (que enviam setas ou PageUp/PageDown): avancam
+  // na pagina e, no fim, passam a musica seguinte. Espaco liga o scroll.
+  const teclaRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  teclaRef.current = (e) => {
+    const alvo = e.target as HTMLElement;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(alvo.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const salto = el.clientHeight * 0.8;
+    if (e.key === 'Escape') {
+      setLista(false);
+      setVista(false);
+    } else if (['PageDown', 'ArrowRight', 'ArrowDown'].includes(e.key)) {
+      e.preventDefault();
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 4) irPara(indice + 1);
+      else el.scrollBy({ top: salto, behavior: 'smooth' });
+    } else if (['PageUp', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      if (el.scrollTop <= 4) irPara(indice - 1);
+      else el.scrollBy({ top: -salto, behavior: 'smooth' });
+    } else if (e.key === ' ' && alvo.tagName !== 'BUTTON' && alvo.tagName !== 'A') {
+      e.preventDefault();
+      setRolar((v) => (v ? 0 : 2));
+    }
+  };
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => teclaRef.current(e);
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, []);
 
   // Guarda as opcoes de visualizacao assim que mudam, para virem assim da
   // proxima vez. Espera um pouco (o tamanho muda muito depressa na pinca) e nao
@@ -184,13 +266,16 @@ export default function ModoPalco({
     };
   }, []);
 
-  // Ao mudar de musica, volta a transposicao a zero e ao topo.
+  // Ao mudar de musica, volta ao topo e para o scroll automatico.
   function irPara(novo: number) {
     if (novo < 0 || novo >= musicas.length) return;
     setIndice(novo);
-    setSemitons(0);
+    setRolar(0);
+    setLista(false);
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }
+
+  const seguinte = musicas[indice + 1];
 
   if (!montado || !musica) return null;
   const tomBase = musica.tom;
@@ -204,25 +289,27 @@ export default function ModoPalco({
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 18L18 6M6 6l12 12" /></svg>
           Sair
         </Link>
-        <span style={{ fontSize: 12, color: 'var(--texto-fraco)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nomeSetlist}</span>
-        <span style={{ fontSize: 12, color: 'var(--texto-suave)' }}>{indice + 1}/{musicas.length}</span>
+        <button type="button" className="palco-tecla" onClick={() => setLista((v) => !v)} aria-expanded={lista} aria-pressed={lista}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+          Música {indice + 1} de {musicas.length}
+        </button>
       </div>
 
       {/* Titulo e tom */}
-      <div style={{ padding: '12px 16px 6px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 10 }}>
+      <div style={{ padding: '12px 16px 6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
           <h1 className="titulo" style={{ fontSize: 24, lineHeight: 1.1 }}>{musica.titulo}</h1>
           {musica.nota && <span style={{ fontSize: 13, color: 'var(--acento)' }}>{musica.nota}</span>}
         </div>
         {tomAtual && (
-          <span className="carimbo carimbo--caixa" style={{ flexShrink: 0 }}>Tom {tomAtual}</span>
+          <span className="titulo" style={{ flexShrink: 0, fontSize: 24, color: semitons ? 'var(--acento-forte)' : 'var(--texto)', textTransform: 'none' }} aria-label={`Tom ${tomAtual}`}>{tomAtual}</span>
         )}
       </div>
 
       {/* Primeira vez: escolher o instrumento para ver a versao certa. */}
       {mostrarInstrumento && (
         <div style={{ margin: '4px 12px 0', padding: 12, borderRadius: 'var(--raio-pequeno)', background: 'var(--acento-suave)', border: '1px solid var(--acento)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <span style={{ fontSize: 14, color: 'var(--texto)' }}>Que instrumento tocas? Abre logo a tua versao da cifra.</span>
+          <span style={{ fontSize: 14, color: 'var(--texto)' }}>Que instrumento tocas? Abre logo a tua versão da cifra.</span>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {INSTRUMENTOS.map((t) => (
               <button
@@ -245,7 +332,7 @@ export default function ModoPalco({
       {mostrarGestos && !mostrarInstrumento && (
         <div style={{ margin: '4px 12px 0', padding: '10px 12px', borderRadius: 'var(--raio-pequeno)', background: 'var(--superficie-2)', border: '1px solid var(--linha)', display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ flex: 1, fontSize: 12, color: 'var(--texto-suave)', lineHeight: 1.5 }}>
-            Junta dois dedos para aumentar o texto. <strong style={{ color: 'var(--texto)' }}>-1/+1</strong> muda o tom, <strong style={{ color: 'var(--texto)' }}>A-/A+</strong> o tamanho.
+            Dois dedos aumentam o texto. <strong style={{ color: 'var(--texto)' }}>Rolar</strong> faz a cifra andar sozinha (toca outra vez para acelerar). Um pedal Bluetooth também passa páginas e músicas.
           </span>
           <button type="button" onClick={fecharGestos} aria-label="Percebi" style={{ flexShrink: 0, background: 'transparent', border: 'none', color: 'var(--texto-fraco)', padding: 2 }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 18L18 6M6 6l12 12" /></svg>
@@ -254,88 +341,80 @@ export default function ModoPalco({
       )}
 
       {/* Cifra, area grande e com scroll suave */}
-      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: '8px 16px 16px', scrollBehavior: 'smooth', touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' as any }}>
+      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: '8px 16px 40vh', touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' as any }}>
         {musica.conteudo ? (
           <CifraFormatada conteudo={musica.conteudo} semitons={semitons} tamanho={tamanho} esconderAcordes={esconderAcordes} soTonica={soTonica} />
         ) : (
-          <p style={{ color: 'var(--texto-suave)', fontSize: 15 }}>Esta musica ainda nao tem cifra. Acrescenta uma no repertorio.</p>
+          <p style={{ color: 'var(--texto-suave)', fontSize: 15 }}>Esta música ainda não tem cifra. Acrescenta uma no repertório.</p>
         )}
       </div>
 
-      {/* Vistas por instrumento: esconder acordes (voz) e so a tonica (baixo) */}
-      <div style={{ display: 'flex', gap: 8, padding: '8px 12px 0', justifyContent: 'center' }}>
-        <Alternador
-          ativo={esconderAcordes}
-          onClick={() => setEsconderAcordes((v) => !v)}
-          etiqueta={esconderAcordes ? 'So letra' : 'Esconder acordes'}
-        />
-        <Alternador
-          ativo={soTonica}
-          onClick={() => setSoTonica((v) => !v)}
-          etiqueta="So a tonica"
-        />
-      </div>
-
-      {/* Controlos */}
-      <div style={{ padding: '8px 12px calc(10px + env(safe-area-inset-bottom))', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <button type="button" onClick={() => irPara(indice - 1)} disabled={indice === 0} className="botao botao-secundario" style={{ width: 'auto', minWidth: 64, opacity: indice === 0 ? 0.4 : 1 }}>Anterior</button>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <ControloRedondo etiqueta="A-" onClick={() => setTamanho((t) => Math.max(12, t - 1))} />
-          <ControloRedondo etiqueta="-1" onClick={() => setSemitons((s) => s - 1)} titulo="Descer meio tom" />
-          <span style={{ minWidth: 34, textAlign: 'center', fontSize: 12, color: 'var(--texto-suave)' }}>{semitons > 0 ? `+${semitons}` : semitons}</span>
-          <ControloRedondo etiqueta="+1" onClick={() => setSemitons((s) => s + 1)} titulo="Subir meio tom" />
-          <ControloRedondo etiqueta="A+" onClick={() => setTamanho((t) => Math.min(48, t + 1))} />
+      {/* Lista da setlist, por cima da cifra: saltar para qualquer musica. */}
+      {lista && (
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 'calc(65px + env(safe-area-inset-top))', background: 'var(--fundo)', overflowY: 'auto', padding: '14px 16px calc(24px + env(safe-area-inset-bottom))' }}>
+          <h2 className="rotulo-seccao" style={{ marginBottom: 10 }}>{nomeSetlist}</h2>
+          <div className="linhas">
+            {musicas.map((m, i) => (
+              <button
+                key={i}
+                type="button"
+                className="linha"
+                aria-current={i === indice ? 'true' : undefined}
+                onClick={() => irPara(i)}
+                style={{ width: '100%', background: 'none', borderWidth: '0 0 1px', borderStyle: 'solid', borderColor: 'var(--linha)', color: i === indice ? 'var(--acento-forte)' : 'var(--texto)', textAlign: 'left', fontSize: 17 }}
+              >
+                <span style={{ display: 'flex', gap: 12, minWidth: 0 }}>
+                  <span className="numero" style={{ minWidth: 22, color: 'var(--texto-fraco)' }}>{i + 1}</span>
+                  <strong style={{ fontWeight: 600 }}>{m.titulo}</strong>
+                </span>
+                <span style={{ fontSize: 14, color: 'var(--texto-suave)' }}>{m.conteudo ? m.tom : 'sem cifra'}</span>
+              </button>
+            ))}
+          </div>
         </div>
+      )}
 
-        <button type="button" onClick={() => irPara(indice + 1)} disabled={indice === musicas.length - 1} className="botao" style={{ width: 'auto', minWidth: 64, opacity: indice === musicas.length - 1 ? 0.4 : 1 }}>Seguinte</button>
-      </div>
+      {/* Controlos: teclas grandes, para se usarem a tocar. */}
+      {!lista && (
+        <div style={{ borderTop: '1px solid var(--linha)', padding: '10px 12px calc(12px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {vista && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <button type="button" className="palco-tecla" aria-pressed={esconderAcordes} onClick={() => setEsconderAcordes((v) => !v)}>Só letra</button>
+              <button type="button" className="palco-tecla" aria-pressed={soTonica} onClick={() => setSoTonica((v) => !v)}>Só a tónica</button>
+            </div>
+          )}
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
+            <Par>
+              <button type="button" className="palco-tecla" onClick={() => mudarTom(-1)} aria-label="Descer meio tom">♭</button>
+              <button type="button" className="palco-tecla" onClick={() => mudarTom(1)} aria-label="Subir meio tom">♯</button>
+            </Par>
+            <Par>
+              <button type="button" className="palco-tecla" onClick={() => setTamanho((t) => Math.max(12, t - 1))} aria-label="Diminuir o texto">A−</button>
+              <button type="button" className="palco-tecla" onClick={() => setTamanho((t) => Math.min(48, t + 1))} aria-label="Aumentar o texto">A+</button>
+            </Par>
+            <button type="button" className="palco-tecla" style={{ flex: 1 }} aria-pressed={rolar > 0} onClick={() => setRolar((v) => (v + 1) % 4)}>
+              {rolar ? `Rolar ${rolar}` : 'Rolar'}
+            </button>
+            <button type="button" className="palco-tecla" aria-pressed={vista} aria-label="Opções de vista" onClick={() => setVista((v) => !v)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.5" /><circle cx="8" cy="17" r="2.5" /></svg>
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" onClick={() => irPara(indice - 1)} disabled={indice === 0} className="botao botao-secundario" style={{ width: 60, padding: 0, minHeight: 56, flexShrink: 0 }} aria-label="Música anterior">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+            <button type="button" onClick={() => irPara(indice + 1)} disabled={!seguinte} className="botao" style={{ minHeight: 56, justifyContent: 'space-between', padding: '0 16px', minWidth: 0 }}>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 17 }}>{seguinte ? seguinte.titulo : 'Última música'}</span>
+              {seguinte && <svg style={{ flexShrink: 0 }} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M9 18l6-6-6-6" /></svg>}
+            </button>
+          </div>
+        </div>
+      )}
     </div>,
     document.body
   );
 }
 
-function ControloRedondo({ etiqueta, onClick, titulo }: { etiqueta: string; onClick: () => void; titulo?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={titulo}
-      style={{
-        width: 40,
-        height: 40,
-        borderRadius: 10,
-        background: 'var(--superficie-2)',
-        border: '1px solid var(--linha)',
-        color: 'var(--texto)',
-        fontSize: 13,
-        fontWeight: 700,
-      }}
-    >
-      {etiqueta}
-    </button>
-  );
-}
-
-// Botao em pilula que fica aceso quando a vista esta ativa.
-function Alternador({ ativo, onClick, etiqueta }: { ativo: boolean; onClick: () => void; etiqueta: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={ativo}
-      style={{
-        minHeight: 34,
-        padding: '6px 14px',
-        borderRadius: 999,
-        fontSize: 13,
-        fontWeight: 600,
-        background: ativo ? 'var(--acento-suave)' : 'var(--superficie-2)',
-        border: `1px solid ${ativo ? 'var(--acento)' : 'var(--linha)'}`,
-        color: ativo ? 'var(--acento-forte)' : 'var(--texto-suave)',
-      }}
-    >
-      {etiqueta}
-    </button>
-  );
+function Par({ children }: { children: React.ReactNode }) {
+  return <span style={{ display: 'flex', gap: 4 }}>{children}</span>;
 }

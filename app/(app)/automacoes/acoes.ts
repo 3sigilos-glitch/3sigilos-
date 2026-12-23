@@ -7,7 +7,7 @@ import { emailsDaBanda, carregarBriefing, type Periodo } from '@/lib/automacoes'
 export async function enviarBriefingEmail(periodo: Periodo) {
   const chave = process.env.RESEND_API_KEY;
   if (!chave) {
-    throw new Error('Envio automatico nao configurado. Define RESEND_API_KEY ou copia o texto para o grupo.');
+    throw new Error('Envio automático não configurado. Define RESEND_API_KEY ou copia o texto para o grupo.');
   }
 
   const [{ texto }, emails] = await Promise.all([carregarBriefing(periodo), emailsDaBanda()]);
@@ -16,7 +16,7 @@ export async function enviarBriefingEmail(periodo: Periodo) {
   }
 
   const remetente = process.env.RESEND_FROM ?? 'N\'ASA <agenda@nasa.pt>';
-  const assunto = periodo === 'semana' ? 'Agenda da semana' : 'Agenda do mes';
+  const assunto = periodo === 'semana' ? 'Agenda da semana' : 'Agenda do mês';
 
   const resposta = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -26,6 +26,6 @@ export async function enviarBriefingEmail(periodo: Periodo) {
 
   if (!resposta.ok) {
     const detalhe = await resposta.text();
-    throw new Error(`O servico de email recusou o envio: ${detalhe}`);
+    throw new Error(`O serviço de email recusou o envio: ${detalhe}`);
   }
 }

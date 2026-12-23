@@ -36,14 +36,14 @@ export default function EditorCifra({ acao, cifra }: { acao: Acao; cifra?: Cifra
         setConteudo(texto);
         setMensagem({ tipo: 'ok', texto: 'Cifra importada do Drive.' });
       } catch (e: any) {
-        setMensagem({ tipo: 'erro', texto: e?.message ?? 'Nao foi possivel importar.' });
+        setMensagem({ tipo: 'erro', texto: e?.message ?? 'Não foi possível importar.' });
       }
     });
   }
 
   return (
     <form action={formAction} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <Campo etiqueta="Nome da versao" obrigatorio>
+      <Campo etiqueta="Nome da versão" obrigatorio>
         <input
           name="nome_versao"
           required
@@ -58,8 +58,8 @@ export default function EditorCifra({ acao, cifra }: { acao: Acao; cifra?: Cifra
           ))}
         </datalist>
         <span style={{ fontSize: 11, color: 'var(--texto-fraco)', lineHeight: 1.5 }}>
-          Usa uma etiqueta de instrumento (BAIXO, TECLAS, VOZ) para cada um ver a sua versao no palco,
-          ou um nome livre para versoes de tom (Meio tom abaixo).
+          Usa uma etiqueta de instrumento (BAIXO, TECLAS, VOZ) para cada um ver a sua versão no palco,
+          ou um nome livre para versões de tom (Meio tom abaixo).
         </span>
       </Campo>
 
@@ -67,7 +67,7 @@ export default function EditorCifra({ acao, cifra }: { acao: Acao; cifra?: Cifra
         <Campo etiqueta="Tom">
           <input name="tom" className="campo" defaultValue={cifra?.tom ?? ''} placeholder="Em, G, A..." />
         </Campo>
-        <Campo etiqueta="Numero do som">
+        <Campo etiqueta="Número do som">
           <input name="numero_som" className="campo" defaultValue={cifra?.numero_som ?? ''} placeholder="12" />
         </Campo>
       </div>
@@ -88,7 +88,7 @@ export default function EditorCifra({ acao, cifra }: { acao: Acao; cifra?: Cifra
           </button>
         </div>
         <span style={{ fontSize: 11, color: 'var(--texto-fraco)', lineHeight: 1.5 }}>
-          O ficheiro do Drive tem de estar partilhado com quem tem o link. Tambem podes simplesmente colar o texto no campo abaixo.
+          O ficheiro do Drive tem de estar partilhado com quem tem o link. Também podes simplesmente colar o texto no campo abaixo.
         </span>
       </div>
 
@@ -106,7 +106,7 @@ export default function EditorCifra({ acao, cifra }: { acao: Acao; cifra?: Cifra
 
       {/* Pre-visualizacao com os tres estilos */}
       <div>
-        <span style={{ fontSize: 12, color: 'var(--texto-suave)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Pre-visualizacao</span>
+        <span style={{ fontSize: 12, color: 'var(--texto-suave)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Pré-visualização</span>
         <div className="cartao" style={{ marginTop: 6, overflowX: 'auto' }}>
           {conteudo.trim() ? <CifraFormatada conteudo={conteudo} /> : <span style={{ color: 'var(--texto-fraco)', fontSize: 13 }}>A cifra formatada aparece aqui.</span>}
         </div>
@@ -119,9 +119,9 @@ export default function EditorCifra({ acao, cifra }: { acao: Acao; cifra?: Cifra
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, minHeight: 'var(--toque)' }}>
         <input type="checkbox" name="por_defeito" defaultChecked={cifra?.por_defeito ?? false} style={{ width: 20, height: 20, accentColor: 'var(--acento)', marginTop: 2 }} />
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 15 }}>Versao geral (a que todos veem por defeito)</span>
+          <span style={{ fontSize: 15 }}>Versão geral (a que todos veem por defeito)</span>
           <span style={{ fontSize: 12, color: 'var(--texto-fraco)' }}>
-            Deixa desligado se esta e uma versao so para um instrumento (BAIXO, TECLAS...).
+            Deixa desligado se esta é uma versão só para um instrumento (BAIXO, TECLAS...).
           </span>
         </span>
       </label>

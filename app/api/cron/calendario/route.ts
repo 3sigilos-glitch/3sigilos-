@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     return new Response('Rota desativada: falta definir CRON_SECRET.', { status: 503 });
   }
   if (request.headers.get('authorization') !== `Bearer ${segredo}`) {
-    return new Response('Nao autorizado', { status: 401 });
+    return new Response('Não autorizado', { status: 401 });
   }
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return Response.json({ ok: false, motivo: 'Falta SUPABASE_SERVICE_ROLE_KEY.' });
