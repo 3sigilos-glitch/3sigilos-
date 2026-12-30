@@ -221,16 +221,42 @@ function palavras(s: string): string[] {
 // "indisponivel", "indisp", "ind." ou "off" (por exemplo "Kev indisp", "Marco off.").
 const RE_INDISPONIVEL = /\bindisp[a-z]*|\bind\b\.?|\boff\b\.?/g;
 
+// Uma entrada reaproveitada diz muitas vezes o concerto novo e o antigo na mesma
+// linha: "Souto (1200) substitui o Cancelado Golpinheira 1300", "Cancelado
+// Golpinheira, substituido por Souto". O que conta e o concerto novo ("atual").
+export function separarSubstituicao(titulo: string): { atual: string; antigo: string | null } {
+  const linha = titulo.normalize('NFC').replace(/\s+/g, ' ').trim();
+  const nada = { atual: linha, antigo: null };
+  const temNome = (s: string) => palavrasFortes(s).length > 0;
+
+  const direta = linha.match(
+    /^(.+?)[\s,;:.(–-]*\s(?:que |vai |vem )?(?:substituir|substituiu|substitui|em substitui[cç][aã]o d[aeo]s?|em vez d[aeo]s?|no lugar d[aeo]s?)\s+(.+)$/i
+  );
+  if (direta && temNome(direta[1]) && temNome(direta[2])) return { atual: direta[1], antigo: direta[2] };
+
+  const inversa = linha.match(
+    /^(.+?)[\s,;:.(–-]*\s(?:foi |e |é )?(?:substitu[ií]d[oa]s?|trocad[oa]s?)\s+(?:por|pel[oa]s?)\s+(.+)$/i
+  );
+  // So quando e claro que se fala de concertos (e nao de trocar de tecnico).
+  if (inversa && temNome(inversa[1]) && temNome(inversa[2])) {
+    if (/\bcancel|\banul|\bsem efeito\b/.test(normalizar(inversa[1])) || extrairValor(inversa[2]) > 0)
+      return { atual: inversa[2], antigo: inversa[1] };
+  }
+  return nada;
+}
+
 export type TipoEntrada = 'indisponibilidade' | 'concerto' | 'anulado' | 'ignorar';
 
 export function classificar(titulo: string): { tipo: TipoEntrada; provavel: boolean } {
-  const t = normalizar(titulo).trim();
+  let t = normalizar(titulo).trim();
   if (!t) return { tipo: 'ignorar', provavel: false };
 
   // A indisponibilidade ganha a tudo ("Hugo indisponivel, concerto com os ...").
   RE_INDISPONIVEL.lastIndex = 0;
   if (RE_INDISPONIVEL.test(t)) return { tipo: 'indisponibilidade', provavel: true };
 
+  titulo = separarSubstituicao(titulo).atual;
+  t = normalizar(titulo).trim();
   if (/\banul|\bsem efeito\b|\bcancel/.test(t)) return { tipo: 'anulado', provavel: false };
   if (/\bensaio|\banivers|\bjantar\b|\balmoco\b|\breuniao\b/.test(t)) return { tipo: 'ignorar', provavel: false };
 
@@ -361,6 +387,7 @@ export function nomesIndisponiveis(lista: Indisponibilidade[], dia: string): str
 export interface ConcertoCalendario {
   uid: string;
   titulo: string; // tal como esta no calendario
+  atual: string; // o titulo sem o concerto antigo que substitui (se for o caso)
   nome: string; // nome sugerido para o evento na app
   dia: string;
   hora: string | null;
@@ -395,16 +422,18 @@ export function extrairConcertos(entradas: EntradaCalendario[]): ConcertoCalenda
   for (const e of entradas) {
     const c = classificar(e.titulo);
     if (c.tipo !== 'concerto') continue;
+    const { atual } = separarSubstituicao(e.titulo);
     lista.push({
       uid: e.uid,
       titulo: e.titulo.replace(/\s+/g, ' ').trim(),
-      nome: nomeSugerido(e.titulo),
+      atual,
+      nome: nomeSugerido(atual),
       dia: e.de,
       hora: e.hora,
       local: e.local.replace(/\s+/g, ' ').trim(),
       descricao: e.descricao,
-      valor: extrairValor(`${e.titulo} ${e.descricao}`),
-      estado: estadoSugerido(e.titulo),
+      valor: extrairValor(`${atual} ${e.descricao}`),
+      estado: estadoSugerido(atual),
       provavel: c.provavel,
     });
   }
@@ -419,6 +448,7 @@ export function extrairConcertos(entradas: EntradaCalendario[]): ConcertoCalenda
 const PALAVRAS_VAZIAS = new Set([
   'nasa', 'asa', 'festa', 'festas', 'concerto', 'concertos', 'fechado', 'fechada', 'reserva', 'com', 'sem',
   'dos', 'das', 'del', 'para', 'por', 'que', 'uma', 'nos', 'nas', 'tecnico', 'tec', 'som', 'luz', 'eur', 'euros',
+  'cancelado', 'cancelada', 'anulado', 'anulada', 'confirmado', 'confirmada',
   'nosso', 'deles', 'mais', 'brutos', 'email', 'whatsapp', 'pago', 'empresa', 'importado', 'calendario',
 ]);
 
@@ -453,6 +483,37 @@ export interface EventoApp {
   data: string | null;
   estado: string;
   calendar_event_id: string | null;
+  notas?: string | null;
+}
+
+// Palavras que aparecem em concertos diferentes: iguais, nao provam que e o mesmo.
+const PALAVRAS_GENERICAS = new Set(['casamento', 'aniversario', 'jovens', 'orcamento', 'pedido', 'noite', 'rock', 'santo', 'santa', 'sao']);
+
+// A entrada do calendario ligada a este evento passou a falar de OUTRO concerto?
+// (Muita gente reaproveita a entrada antiga em vez de criar uma nova.)
+// Compara o nome que la esta agora com o nome do evento e com os titulos por
+// que a app ja o conheceu (guardados nas notas), para mudar o nome so na app
+// nao dar falso alarme. Os nomes da equipa nao contam ("com o Nuno").
+export function entradaTrocada(titulo: string, e: EventoApp, equipa: MembroRef[] = []): boolean {
+  const pessoas = new Set(equipa.map((m) => palavras(m.nome)[0]).filter(Boolean));
+  const limpar = (s: string) =>
+    palavrasFortes(nomeSugerido(separarSubstituicao(s).atual)).filter((p) => !PALAVRAS_GENERICAS.has(p) && !pessoas.has(p)).join(' ');
+  const conhecidos = Array.from(
+    (e.notas ?? '').matchAll(/(?:importado do calend[aá]rio|calend[aá]rio revisto|do calend[aá]rio):\s*"([^\n]*)"/gi)
+  ).map((m) => m[1]);
+  const referencia = [e.evento, e.local ?? '', e.concelho ?? '', ...conhecidos].map(limpar).join(' ').trim();
+  // Sem palavras que distingam, nomesParecidos assume que e o mesmo.
+  return !nomesParecidos(limpar(titulo), referencia);
+}
+
+// Marca escrita nas notas quando alguem decide ficar com o que esta na app,
+// para o mesmo aviso nao voltar. Se o calendario mudar outra vez, volta a avisar.
+export function marcaRevisto(titulo: string, dia: string, hora: string | null): string {
+  return `Calendário revisto: "${titulo.replace(/\s+/g, ' ').trim()}" em ${dia} ${hora ?? 'dia inteiro'}`;
+}
+
+function horaDoEvento(dataIso: string): string {
+  return new Date(dataIso).toISOString().slice(11, 16);
 }
 
 // Dia de um evento da app (o que a app mostra). A app guarda a hora "de parede"
@@ -473,13 +534,19 @@ function textoDoEvento(e: EventoApp): string {
 //   2. no mesmo dia (ou no dia ao lado) e com nome ou local parecido.
 // Devolve tambem um evento no mesmo dia com nome diferente, para avisar.
 export function procurarNaAgenda(
-  c: Pick<ConcertoCalendario, 'uid' | 'titulo' | 'local' | 'dia'>,
-  eventos: EventoApp[]
+  c: Pick<ConcertoCalendario, 'uid' | 'titulo' | 'atual' | 'local' | 'dia'>,
+  todos: EventoApp[],
+  equipa: MembroRef[] = []
 ): { igual: EventoApp | null; mesmoDia: EventoApp | null } {
-  const ligado = eventos.find((e) => e.calendar_event_id && e.calendar_event_id === c.uid);
+  // Um evento ligado a uma entrada que entretanto passou a ser outro concerto
+  // ja nao conta: nem como igual, nem como "ja ha outro nesse dia".
+  const ligados = todos.filter((e) => e.calendar_event_id && e.calendar_event_id === c.uid);
+  const trocados = ligados.filter((e) => entradaTrocada(c.titulo, e, equipa));
+  const eventos = todos.filter((e) => !trocados.includes(e));
+  const ligado = ligados.find((e) => !trocados.includes(e));
   if (ligado) return { igual: ligado, mesmoDia: null };
 
-  const texto = `${c.titulo} ${c.local}`;
+  const texto = `${c.atual} ${c.local}`;
   const perto = [somarDias(c.dia, -1), c.dia, somarDias(c.dia, 1)];
   const noDia = eventos.filter((e) => diaDoEvento(e.data) === c.dia);
   // O dia ao lado tambem conta (um concerto que acaba de madrugada, ou alguem
@@ -491,7 +558,7 @@ export function procurarNaAgenda(
     aoLado.find((e) => nomesParecidos(texto, textoDoEvento(e)));
   if (parecido) return { igual: parecido, mesmoDia: null };
 
-  return { igual: null, mesmoDia: noDia[0] ?? null };
+  return { igual: null, mesmoDia: noDia.find((e) => e.estado !== 'cancelado' && e.estado !== 'recusado') ?? null };
 }
 
 export interface Cruzamento {
@@ -500,10 +567,13 @@ export interface Cruzamento {
   jaNaAgenda: number; // ja estao na app (nao se mostram)
 }
 
-export function cruzarComAgenda(concertos: ConcertoCalendario[], eventos: EventoApp[]): Cruzamento {
+export function cruzarComAgenda(concertos: ConcertoCalendario[], eventos: EventoApp[], equipa: MembroRef[] = []): Cruzamento {
   const resultado: Cruzamento = { novos: [], mesmoDia: [], jaNaAgenda: 0 };
   for (const c of concertos) {
-    const { igual, mesmoDia } = procurarNaAgenda(c, eventos);
+    const { igual, mesmoDia } = procurarNaAgenda(c, eventos, equipa);
+    // Entrada reaproveitada com o concerto antigo ainda ativo: tem um aviso
+    // proprio (ver "trocados" na sincronizacao), nao se mostra duas vezes.
+    if (!igual && eventos.some((e) => e.calendar_event_id === c.uid && ATIVOS.includes(e.estado))) continue;
     if (igual) resultado.jaNaAgenda++;
     else if (mesmoDia) resultado.mesmoDia.push({ concerto: c, existente: mesmoDia });
     else resultado.novos.push(c);
@@ -531,8 +601,8 @@ export function tecnicoNoTitulo(titulo: string, tecnicos: MembroRef[]): MembroRe
 //   - muda o estado quando o titulo o diz com todas as letras: "Anulei" ou
 //     "sem efeito" cancela; "fechado" ou "confirmado" confirma; "reserva" passa
 //     a pre-reserva. So sobe (nunca desce) e so em eventos futuros e ativos.
-// O que so assinala, sem mexer: mudou de dia no calendario, ou a entrada
-// desapareceu do calendario.
+// O que so assinala, para alguem decidir com um toque: mudou de dia ou de hora
+// no calendario, a entrada passou a ser outro concerto, ou desapareceu.
 // ---------------------------------------------------------------------------
 
 const ATIVOS = ['orcamentado', 'pre_reserva', 'confirmado'];
@@ -543,6 +613,7 @@ export type EstadoDeclarado = 'cancelado' | 'confirmado' | 'pre_reserva';
 // O estado que o titulo afirma claramente, ou null se nao afirma nada.
 export function estadoDeclarado(titulo: string): EstadoDeclarado | null {
   const c = classificar(titulo);
+  titulo = separarSubstituicao(titulo).atual;
   if (c.tipo === 'anulado') return 'cancelado';
   if (c.tipo !== 'concerto') return null;
   const t = normalizar(titulo);
@@ -564,16 +635,20 @@ export interface MudancaEstado {
 export interface PlanoSincronizacao {
   ligar: { eventoId: string; uid: string }[];
   estados: MudancaEstado[];
-  mudouDia: { eventoId: string; evento: string; diaApp: string; diaCalendario: string; titulo: string }[];
+  mudouDia: { eventoId: string; evento: string; diaApp: string; diaCalendario: string; titulo: string; uid: string }[];
+  mudouHora: { eventoId: string; evento: string; dia: string; horaApp: string; horaCalendario: string; uid: string }[];
+  // A mesma entrada do calendario passou a ser outro concerto.
+  trocados: { eventoId: string; evento: string; diaApp: string; diaCalendario: string; nomeNovo: string; titulo: string; uid: string }[];
   desapareceu: { eventoId: string; evento: string; dia: string }[];
 }
 
 export function planearSincronizacao(
   entradas: EntradaCalendario[],
   eventos: EventoApp[],
-  hoje: string
+  hoje: string,
+  equipa: MembroRef[] = []
 ): PlanoSincronizacao {
-  const plano: PlanoSincronizacao = { ligar: [], estados: [], mudouDia: [], desapareceu: [] };
+  const plano: PlanoSincronizacao = { ligar: [], estados: [], mudouDia: [], mudouHora: [], trocados: [], desapareceu: [] };
 
   const porUid = new Map<string, EntradaCalendario>();
   for (const e of entradas) if (!porUid.has(e.uid)) porUid.set(e.uid, e);
@@ -592,7 +667,7 @@ export function planearSincronizacao(
   for (const entrada of entradas) {
     if (uidsLigados.has(entrada.uid) || entrada.de < hoje) continue;
     if (classificar(entrada.titulo).tipo !== 'concerto') continue;
-    const texto = `${entrada.titulo} ${entrada.local}`;
+    const texto = `${separarSubstituicao(entrada.titulo).atual} ${entrada.local}`;
     const candidatos = soltos.filter(
       (e) => diaDoEvento(e.data) === entrada.de && nomesParecidos(texto, textoDoEvento(e), true)
     );
@@ -616,8 +691,21 @@ export function planearSincronizacao(
       plano.desapareceu.push({ eventoId: e.id, evento: e.evento, dia: diaApp });
       continue;
     }
-    const declarado = estadoDeclarado(entrada.titulo);
     const titulo = entrada.titulo.replace(/\s+/g, ' ').trim();
+    if (entradaTrocada(entrada.titulo, e, equipa)) {
+      const { atual, antigo } = separarSubstituicao(entrada.titulo);
+      if (antigo && nomesParecidos(antigo, textoDoEvento(e), true)) {
+        // O titulo diz com todas as letras que este concerto foi substituido.
+        plano.estados.push({ eventoId: e.id, evento: e.evento, de: e.estado, para: 'cancelado', titulo });
+      } else if (classificar(entrada.titulo).tipo === 'concerto') {
+        plano.trocados.push({ eventoId: e.id, evento: e.evento, diaApp, diaCalendario: entrada.de, nomeNovo: nomeSugerido(atual), titulo, uid });
+      } else {
+        // Passou a ser outra coisa (uma indisponibilidade, um ensaio...).
+        plano.desapareceu.push({ eventoId: e.id, evento: e.evento, dia: diaApp });
+      }
+      continue;
+    }
+    const declarado = estadoDeclarado(entrada.titulo);
     if (declarado === 'cancelado') {
       plano.estados.push({ eventoId: e.id, evento: e.evento, de: e.estado, para: 'cancelado', titulo });
       continue;
@@ -625,8 +713,12 @@ export function planearSincronizacao(
     if (declarado && (ORDEM_ESTADO[declarado] ?? 0) > (ORDEM_ESTADO[e.estado] ?? 0)) {
       plano.estados.push({ eventoId: e.id, evento: e.evento, de: e.estado, para: declarado, titulo });
     }
+    // Ja alguem viu esta diferenca e quis ficar com o que esta na app.
+    if ((e.notas ?? '').includes(marcaRevisto(titulo, entrada.de, entrada.hora))) continue;
     if (entrada.de !== diaApp) {
-      plano.mudouDia.push({ eventoId: e.id, evento: e.evento, diaApp, diaCalendario: entrada.de, titulo });
+      plano.mudouDia.push({ eventoId: e.id, evento: e.evento, diaApp, diaCalendario: entrada.de, titulo, uid });
+    } else if (entrada.hora && entrada.hora !== horaDoEvento(e.data!)) {
+      plano.mudouHora.push({ eventoId: e.id, evento: e.evento, dia: diaApp, horaApp: horaDoEvento(e.data!), horaCalendario: entrada.hora, uid });
     }
   }
   return plano;

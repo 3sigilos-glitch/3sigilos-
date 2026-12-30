@@ -5,8 +5,8 @@ import { redirect } from 'next/navigation';
 import { criarClienteServidor } from '@/lib/supabase/server';
 import { deLocalParaIso } from '@/lib/formatar';
 import type { EstadoEvento } from '@/lib/tipos';
-import { procurarNaAgenda, somarDias, tecnicoNoTitulo, type EventoApp } from '@/lib/calendario';
-import { indisponiveisEm, obterConcertoDoCalendario, obterTecnicos } from '@/lib/calendarioDados';
+import { hojeEmPortugal, intervaloCurto, marcaRevisto, procurarNaAgenda, somarDias, tecnicoNoTitulo, type EventoApp } from '@/lib/calendario';
+import { indisponiveisEm, obterConcertoDoCalendario, obterEntrada, obterEquipaAtiva, obterTecnicos } from '@/lib/calendarioDados';
 
 // Le os campos do formulario e monta o registo do evento.
 function lerFormulario(formData: FormData) {
@@ -154,13 +154,19 @@ export async function verificarConflitoData(dataIso: string, idAtual?: string) {
 // cria nada e abre o que ja existe. Se houver outro evento no mesmo dia com
 // nome diferente, so cria com confirmacao explicita (outroConcerto = true).
 export async function importarDoCalendario(uid: string, outroConcerto = false): Promise<{ erro: string } | void> {
-  let destino: string;
+  const r = await criarDoCalendario(uid, outroConcerto);
+  if ('erro' in r) return r;
+  revalidatePath('/eventos');
+  redirect(r.destino);
+}
+
+async function criarDoCalendario(uid: string, outroConcerto: boolean): Promise<{ erro: string } | { destino: string }> {
   try {
     const concerto = await obterConcertoDoCalendario(uid);
     if (!concerto) return { erro: 'Esta entrada já não está no calendário. Atualiza a página.' };
 
     const supabase = await criarClienteServidor();
-    const colunas = 'id, evento, local, concelho, data, estado, calendar_event_id';
+    const colunas = 'id, evento, local, concelho, data, estado, calendar_event_id, notas';
     const [ligados, perto] = await Promise.all([
       supabase.from('eventos').select(colunas).eq('calendar_event_id', uid),
       supabase
@@ -172,14 +178,14 @@ export async function importarDoCalendario(uid: string, outroConcerto = false): 
     if (ligados.error || perto.error) return { erro: 'Não foi possível confirmar a agenda. Tenta outra vez.' };
 
     const existentes = [...((ligados.data as EventoApp[]) ?? []), ...((perto.data as EventoApp[]) ?? [])];
-    const { igual, mesmoDia } = procurarNaAgenda(concerto, existentes);
+    const { igual, mesmoDia } = procurarNaAgenda(concerto, existentes, await obterEquipaAtiva());
 
     if (igual) {
-      destino = `/eventos/${igual.id}`;
+      return { destino: `/eventos/${igual.id}` };
     } else if (mesmoDia && !outroConcerto) {
-      destino = `/eventos/${mesmoDia.id}`;
+      return { destino: `/eventos/${mesmoDia.id}` };
     } else {
-      const tecnico = tecnicoNoTitulo(concerto.titulo, await obterTecnicos());
+      const tecnico = tecnicoNoTitulo(concerto.atual, await obterTecnicos());
       const notas = [`Importado do calendário: "${concerto.titulo}"`, concerto.descricao].filter(Boolean).join('\n');
       const { data: novo, error } = await supabase
         .from('eventos')
@@ -197,12 +203,63 @@ export async function importarDoCalendario(uid: string, outroConcerto = false): 
         .select('id')
         .single();
       if (error || !novo) return { erro: `Não foi possível importar: ${error?.message ?? 'erro desconhecido'}` };
-      destino = `/eventos/${novo.id}`;
+      return { destino: `/eventos/${novo.id}` };
     }
   } catch {
     return { erro: 'Não foi possível importar agora. Tenta outra vez.' };
   }
+}
 
+// Resolve um aviso do calendario com um toque:
+//   'outro'     a entrada passou a ser outro concerto: cria o novo e cancela o antigo;
+//   'atualizar' passa para a app o dia e a hora que estao no calendario;
+//   'manter'    fica como esta na app e o aviso nao volta.
+// Volta sempre a ler o calendario e o evento antes de gravar.
+export async function resolverAvisoCalendario(
+  eventoId: string,
+  uid: string,
+  decisao: 'outro' | 'atualizar' | 'manter'
+): Promise<{ erro: string } | void> {
+  const falhou = { erro: 'Não foi possível guardar. Atualiza a página e tenta outra vez.' };
+  let destino: string | null = null;
+  try {
+    const supabase = await criarClienteServidor();
+    const [entrada, { data: evento }] = await Promise.all([
+      obterEntrada(uid),
+      supabase.from('eventos').select('id, data, estado, notas, calendar_event_id').eq('id', eventoId).maybeSingle(),
+    ]);
+    if (!entrada || !evento || evento.calendar_event_id !== uid) return falhou;
+
+    const hoje = hojeEmPortugal();
+    const titulo = entrada.titulo.replace(/\s+/g, ' ').trim();
+    const comNota = (linha: string) =>
+      [evento.notas?.trim(), `[${intervaloCurto(hoje, hoje, hoje)}] ${linha}`].filter(Boolean).join('\n');
+
+    let mudancas: Record<string, unknown>;
+    if (decisao === 'outro') {
+      // Primeiro o novo: se falhar, o antigo fica como estava.
+      const r = await criarDoCalendario(uid, true);
+      if ('erro' in r) return r;
+      destino = r.destino;
+      if (destino === `/eventos/${eventoId}`) return falhou;
+      mudancas = { estado: 'cancelado', calendar_event_id: null, notas: comNota(`Cancelado: no calendário passou a ser "${titulo}"`) };
+    } else if (decisao === 'atualizar') {
+      const hora = entrada.hora ?? (evento.data ? new Date(evento.data).toISOString().slice(11, 16) : '00:00');
+      mudancas = {
+        data: `${entrada.de}T${hora}:00Z`,
+        notas: comNota(`Data atualizada pelo calendário: ${intervaloCurto(entrada.de, entrada.de, hoje)}, ${hora}`),
+      };
+    } else {
+      mudancas = { notas: comNota(marcaRevisto(titulo, entrada.de, entrada.hora)) };
+    }
+    const { data: feito, error } = await supabase
+      .from('eventos').update(mudancas).eq('id', eventoId).eq('estado', evento.estado).select('id');
+    if (error || !feito?.length) return falhou;
+  } catch {
+    return falhou;
+  }
   revalidatePath('/eventos');
-  redirect(destino);
+  revalidatePath('/painel');
+  revalidatePath(`/eventos/${eventoId}`);
+  if (destino) redirect(destino);
 }

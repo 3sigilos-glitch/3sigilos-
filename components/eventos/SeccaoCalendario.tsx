@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import BotaoImportarCalendario from '@/components/eventos/BotaoImportarCalendario';
-import { importarDoCalendario } from '@/app/(app)/eventos/acoes';
+import { importarDoCalendario, resolverAvisoCalendario } from '@/app/(app)/eventos/acoes';
 import { obterResumoCalendario, indisponiveisEm, sincronizarComCalendario, linkNoCalendario, type ResultadoSincronizacao } from '@/lib/calendarioDados';
 import { ESTADO_EVENTO, type EstadoEvento } from '@/lib/tipos';
 import { intervaloCurto, nomesIndisponiveis, type ConcertoCalendario, type Indisponibilidade } from '@/lib/calendario';
@@ -30,7 +30,7 @@ export default async function SeccaoCalendario() {
   const provaveis = cruzamento.novos.filter((c) => c.provavel);
   const outras = cruzamento.novos.filter((c) => !c.provavel);
   const porImportar = provaveis.length + cruzamento.mesmoDia.length;
-  const avisos = sinc.mudouDia.length + sinc.desapareceu.length;
+  const avisos = sinc.mudouDia.length + sinc.mudouHora.length + sinc.trocados.length + sinc.desapareceu.length;
   const nada =
     conflitos.length === 0 && porImportar === 0 && outras.length === 0 && proximas.length === 0 &&
     sinc.alterados.length === 0 && avisos === 0;
@@ -53,18 +53,36 @@ export default async function SeccaoCalendario() {
       {avisos > 0 && (
         <div className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: 'var(--estado-orcamentado)', background: 'rgba(216, 155, 44, 0.08)' }}>
           <strong style={{ fontSize: 13, color: 'var(--estado-orcamentado)' }}>Verificar: o calendário não bate certo</strong>
+          {sinc.trocados.map((m) => (
+            <Aviso
+              key={m.eventoId} id={m.eventoId} uid={m.uid} evento={m.evento}
+              texto={<>a entrada do calendário diz agora <strong>{m.nomeNovo}</strong> ({intervaloCurto(m.diaCalendario, m.diaCalendario, hoje)}). É outro concerto?</>}
+              sim={{ decisao: 'outro', etiqueta: 'É outro concerto', confirmacao: `Criar "${m.nomeNovo}" e passar "${m.evento}" a cancelado?` }}
+              nao="É o mesmo"
+            />
+          ))}
           {sinc.mudouDia.map((m) => (
-            <Link key={m.eventoId} href={`/eventos/${m.eventoId}`} style={{ fontSize: 13, lineHeight: 1.5 }}>
-              <strong>{m.evento}</strong>: na app: {intervaloCurto(m.diaApp, m.diaApp, hoje)}, no calendário:{' '}
-              {intervaloCurto(m.diaCalendario, m.diaCalendario, hoje)}
-            </Link>
+            <Aviso
+              key={m.eventoId} id={m.eventoId} uid={m.uid} evento={m.evento}
+              texto={<>na app {intervaloCurto(m.diaApp, m.diaApp, hoje)}, no calendário <strong>{intervaloCurto(m.diaCalendario, m.diaCalendario, hoje)}</strong></>}
+              sim={{ decisao: 'atualizar', etiqueta: 'Mudar na app' }}
+              nao="Manter a da app"
+            />
+          ))}
+          {sinc.mudouHora.map((m) => (
+            <Aviso
+              key={m.eventoId} id={m.eventoId} uid={m.uid} evento={`${m.evento} (${intervaloCurto(m.dia, m.dia, hoje)})`}
+              texto={<>na app {m.horaApp}, no calendário <strong>{m.horaCalendario}</strong></>}
+              sim={{ decisao: 'atualizar', etiqueta: 'Mudar na app' }}
+              nao="Manter a da app"
+            />
           ))}
           {sinc.desapareceu.map((m) => (
             <Link key={m.eventoId} href={`/eventos/${m.eventoId}`} style={{ fontSize: 13, lineHeight: 1.5 }}>
               <strong>{m.evento}</strong> ({intervaloCurto(m.dia, m.dia, hoje)}): já não está no calendário
             </Link>
           ))}
-          <span style={{ fontSize: 12, color: 'var(--texto-fraco)' }}>A app não muda datas nem cancela por isto. Abre o evento e corrige se for preciso.</span>
+          <span style={{ fontSize: 12, color: 'var(--texto-fraco)' }}>Nada muda enquanto não escolheres.</span>
         </div>
       )}
 
@@ -144,6 +162,24 @@ export default async function SeccaoCalendario() {
           <Link href="/disponibilidade" style={{ color: 'var(--acento-forte)' }}>Ver quem e quando</Link>
         </p>
       )}
+    </div>
+  );
+}
+
+// Uma diferenca entre a app e o calendario, com a escolha logo ali.
+function Aviso({ id, uid, evento, texto, sim, nao }: {
+  id: string; uid: string; evento: string; texto: React.ReactNode;
+  sim: { decisao: 'outro' | 'atualizar'; etiqueta: string; confirmacao?: string }; nao: string;
+}) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8 }}>
+      <span style={{ fontSize: 14, lineHeight: 1.5 }}>
+        <Link href={`/eventos/${id}`} style={{ fontWeight: 700, textDecoration: 'underline' }}>{evento}</Link>: {texto}
+      </span>
+      <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <BotaoImportarCalendario acao={resolverAvisoCalendario.bind(null, id, uid, sim.decisao)} etiqueta={sim.etiqueta} confirmacao={sim.confirmacao} aFazer="A guardar..." />
+        <BotaoImportarCalendario acao={resolverAvisoCalendario.bind(null, id, uid, 'manter')} etiqueta={nao} secundario aFazer="A guardar..." />
+      </span>
     </div>
   );
 }

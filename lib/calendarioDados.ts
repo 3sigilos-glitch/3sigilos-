@@ -160,7 +160,7 @@ const CRUZAMENTO_VAZIO: Cruzamento = { novos: [], mesmoDia: [], jaNaAgenda: 0 };
 // para comparar com o calendario.
 async function eventosParaComparar(hoje: string, uids: string[]): Promise<EventoApp[]> {
   const supabase = await criarClienteServidor();
-  const colunas = 'id, evento, local, concelho, data, estado, calendar_event_id';
+  const colunas = 'id, evento, local, concelho, data, estado, calendar_event_id, notas';
   const { data: futuros, error } = await supabase
     .from('eventos')
     .select(colunas)
@@ -194,7 +194,7 @@ export async function obterResumoCalendario(): Promise<ResumoCalendario> {
     // So concertos de hoje em diante: os passados ja foram tratados na app.
     const concertos = extrairConcertos(entradas).filter((c) => c.dia >= hoje);
     const eventos = await eventosParaComparar(hoje, concertos.map((c) => c.uid));
-    const cruzamento = cruzarComAgenda(concertos, eventos);
+    const cruzamento = cruzarComAgenda(concertos, eventos, (await listarEquipaAtiva()).todos);
 
     // Concertos por acontecer em dias em que alguem esta indisponivel.
     const conflitos: ConflitoDisponibilidade[] = [];
@@ -220,6 +220,12 @@ export async function obterConcertoDoCalendario(uid: string) {
   return extrairConcertos(entradas).find((c) => c.uid === uid) ?? null;
 }
 
+// A entrada do calendario tal como esta agora (dia, hora e titulo).
+export async function obterEntrada(uid: string): Promise<EntradaCalendario | null> {
+  const { entradas } = await carregarEntradas();
+  return entradas.find((e) => e.uid === uid) ?? null;
+}
+
 export async function obterTecnicos(): Promise<MembroRef[]> {
   return (await listarEquipaAtiva()).tecnicos;
 }
@@ -240,10 +246,12 @@ export interface ResultadoSincronizacao {
   ligados: number;
   alterados: MudancaEstado[]; // estados efetivamente mudados nesta passagem
   mudouDia: PlanoSincronizacao['mudouDia'];
+  mudouHora: PlanoSincronizacao['mudouHora'];
+  trocados: PlanoSincronizacao['trocados'];
   desapareceu: PlanoSincronizacao['desapareceu'];
 }
 
-const SEM_SINCRONIZACAO: ResultadoSincronizacao = { estado: 'desligado', ligados: 0, alterados: [], mudouDia: [], desapareceu: [] };
+const SEM_SINCRONIZACAO: ResultadoSincronizacao = { estado: 'desligado', ligados: 0, alterados: [], mudouDia: [], mudouHora: [], trocados: [], desapareceu: [] };
 
 const rotulo = (estado: string) => ESTADO_EVENTO[estado as EstadoEvento]?.rotulo ?? estado;
 
@@ -262,7 +270,8 @@ export async function sincronizarComCalendario(cliente?: ClienteBd): Promise<Res
     if (error || !data) return { ...SEM_SINCRONIZACAO, estado: 'erro' };
 
     const eventos = data as (EventoApp & { notas: string | null })[];
-    const plano = planearSincronizacao(entradas, eventos, hoje);
+    const { data: equipa } = await bd.from('equipa').select('id, nome');
+    const plano = planearSincronizacao(entradas, eventos, hoje, (equipa as MembroRef[]) ?? []);
 
     let ligados = 0;
     for (const l of plano.ligar) {
@@ -295,7 +304,7 @@ export async function sincronizarComCalendario(cliente?: ClienteBd): Promise<Res
       if (feito && feito.length > 0) alterados.push(m);
     }
 
-    return { estado, ligados, alterados, mudouDia: plano.mudouDia, desapareceu: plano.desapareceu };
+    return { estado, ligados, alterados, mudouDia: plano.mudouDia, mudouHora: plano.mudouHora, trocados: plano.trocados, desapareceu: plano.desapareceu };
   } catch {
     return { ...SEM_SINCRONIZACAO, estado: 'erro' };
   }

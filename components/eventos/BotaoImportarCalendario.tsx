@@ -9,11 +9,13 @@ export default function BotaoImportarCalendario({
   etiqueta = 'Importar',
   secundario = false,
   confirmacao,
+  aFazer = 'A importar...',
 }: {
   acao: () => Promise<{ erro: string } | void>;
   etiqueta?: string;
   secundario?: boolean;
   confirmacao?: string;
+  aFazer?: string;
 }) {
   const [aProcessar, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export default function BotaoImportarCalendario({
         className={secundario ? 'botao botao-secundario' : 'botao'}
         style={{ width: 'auto', minHeight: 40, fontSize: 13, whiteSpace: 'nowrap' }}
       >
-        {aProcessar ? 'A importar...' : etiqueta}
+        {aProcessar ? aFazer : etiqueta}
       </button>
       {erro && <span style={{ fontSize: 12, color: 'var(--estado-recusado)', textAlign: 'right' }}>{erro}</span>}
     </span>

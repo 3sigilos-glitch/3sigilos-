@@ -13,7 +13,7 @@ export default async function AvisoCalendarioPainel() {
 
     const porImportar =
       resumo.cruzamento.novos.filter((c) => c.provavel).length + resumo.cruzamento.mesmoDia.length;
-    const avisos = sinc.mudouDia.length + sinc.desapareceu.length;
+    const avisos = sinc.mudouDia.length + sinc.mudouHora.length + sinc.trocados.length + sinc.desapareceu.length;
     const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
     if (sinc.alterados.length > 0)
@@ -21,7 +21,7 @@ export default async function AvisoCalendarioPainel() {
     if (resumo.conflitos.length > 0)
       linhas.push({ texto: `${plural(resumo.conflitos.length, 'concerto', 'concertos')} com alguém indisponível`, cor: 'var(--estado-recusado)' });
     if (avisos > 0)
-      linhas.push({ texto: `${plural(avisos, 'evento', 'eventos')} a verificar (data ou entrada apagada)`, cor: 'var(--estado-orcamentado)' });
+      linhas.push({ texto: `${plural(avisos, 'evento', 'eventos')} a verificar com o calendário`, cor: 'var(--estado-orcamentado)' });
     if (porImportar > 0)
       linhas.push({ texto: `${plural(porImportar, 'concerto novo', 'concertos novos')} por importar`, cor: 'var(--acento-forte)' });
   } catch {

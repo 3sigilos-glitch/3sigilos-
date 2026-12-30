@@ -32,7 +32,7 @@ export async function GET(request: Request) {
       calendario: r.estado,
       ligados: r.ligados,
       estadosAtualizados: r.alterados.length,
-      aVerificar: r.mudouDia.length + r.desapareceu.length,
+      aVerificar: r.mudouDia.length + r.mudouHora.length + r.trocados.length + r.desapareceu.length,
     });
   } catch {
     return Response.json({ ok: false, motivo: 'Falha inesperada.' }, { status: 500 });
